@@ -785,6 +785,8 @@
   </nav>
 
   <div class="topbar-actions">
+    <span id="central-data-badge" class="badge badge-final" style="display:none;padding:5px 9px;">Központi terv (data.json) betöltve</span>
+    <button id="btn-sync-data" class="btn btn-sm" style="display:none;background:#059669;color:#fff;" onclick="window._confirmLoadCentralData()">Frissítés (data.json)</button>
     <button class="btn btn-primary" onclick="openMeetingModal()">+ Új meeting</button>
     <button class="btn btn-dark" onclick="openPeopleModal()">Szereplők</button>
     <button class="btn btn-dark" onclick="openExportModal()">Export / Adatok</button>
@@ -1305,20 +1307,40 @@
   let modalAttendance = {};
   let modalExcluded = [];
   let activeOcc = null;
+  let hasLocalData = false;
+  let remoteDataCache = null;
 
   // ==========================================
-  // 3. TÁROLÁS (TRY-CATCH VÉDELEMMEL)
+  // 3. TÁROLÁS (TRY-CATCH VÉDELEMMEL) & DATA.JSON
   // ==========================================
+  function applyLoadedData(parsed) {
+    state.people = (Array.isArray(parsed.people) && parsed.people.length > 0)
+      ? parsed.people
+      : clone(DEFAULT_PEOPLE);
+    state.partners = Array.isArray(parsed.partners)
+      ? parsed.partners
+      : clone(DEFAULT_PARTNERS);
+    state.meetings = Array.isArray(parsed.meetings)
+      ? parsed.meetings.map(m => ({
+          ...m,
+          excludedDates: Array.isArray(m.excludedDates) ? m.excludedDates : [],
+          mandatoryIds: Array.isArray(m.mandatoryIds) ? m.mandatoryIds : [],
+          optionalIds: Array.isArray(m.optionalIds) ? m.optionalIds : [],
+          partnerIds: Array.isArray(m.partnerIds) ? m.partnerIds : []
+        }))
+      : clone(DEFAULT_MEETINGS);
+    state.startWeekOffset = Number(parsed.startWeekOffset) || 0;
+  }
+
   function loadState() {
+    hasLocalData = false;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.people) && Array.isArray(parsed.meetings)) {
-          state.people = parsed.people;
-          state.partners = Array.isArray(parsed.partners) ? parsed.partners : clone(DEFAULT_PARTNERS);
-          state.meetings = parsed.meetings;
-          state.startWeekOffset = Number(parsed.startWeekOffset) || 0;
+        if (parsed && Array.isArray(parsed.meetings)) {
+          applyLoadedData(parsed);
+          hasLocalData = true;
           return;
         }
       }
@@ -1330,732 +1352,47 @@
     state.meetings = clone(DEFAULT_MEETINGS);
   }
 
-  function saveState() {
+  async function checkCentralDataJson() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        people: state.people,
-        partners: state.partners,
-        meetings: state.meetings,
-        startWeekOffset: state.startWeekOffset
-      }));
+      const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const parsed = await res.json();
+      if (!parsed || !Array.isArray(parsed.meetings)) return;
+
+      remoteDataCache = parsed;
+      const badge = document.getElementById('central-data-badge');
+      const syncBtn = document.getElementById('btn-sync-data');
+
+      if (!hasLocalData) {
+        applyLoadedData(parsed);
+        renderApp();
+        if (badge) badge.style.display = 'inline-flex';
+        showToast('Központi terv (data.json) betöltve.');
+      } else {
+        if (syncBtn) syncBtn.style.display = 'inline-flex';
+      }
     } catch (err) {
-      console.warn('localStorage mentési hiba:', err);
+      // Helyi fájlként (file://) vagy hiányzó data.json esetén csendben marad
     }
   }
 
-  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-  function esc(str) {
-    return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-  function getPerson(id) { return state.people.find(p => p.id === id); }
-  function getPartner(id) { return state.partners.find(p => p.id === id); }
-
-  function timeToMin(t) {
-    if (!t) return 540;
-    const [h, m] = t.split(':').map(Number);
-    return (h || 0) * 60 + (m || 0);
-  }
-  function minToTime(m) {
-    const hh = String(Math.floor(m / 60)).padStart(2, '0');
-    const mm = String(m % 60).padStart(2, '0');
-    return `${hh}:${mm}`;
-  }
-  function endTimeStr(start, dur) { return minToTime(timeToMin(start) + Number(dur || 60)); }
-  function fmtDateKey(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
-  // ISO 8601 hét számítás 2027-re (2027. jan. 4. = 1. hét hétfő)
-  function getISOWeekInfo(dateObj) {
-    const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-    const dayNum = d.getUTCDay() || 7;
-    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    const isoWeek = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    const isoYear = d.getUTCFullYear();
-    let cycle = 'D';
-    if (isoYear === 2027) {
-      cycle = CYCLES[(isoWeek - 1 + state.startWeekOffset) % 4];
-    } else if (isoYear === 2026) {
-      cycle = CYCLES[(3 + state.startWeekOffset) % 4];
-    }
-    return { isoYear, isoWeek, cycle };
-  }
-
-  function getISOWeeksForCycle(letter) {
-    const list = [];
-    for (let w = 1; w <= 52; w++) {
-      if (CYCLES[(w - 1 + state.startWeekOffset) % 4] === letter) list.push(w);
-    }
-    return list;
-  }
-
-  function getNthWeekdayOfMonth(year, monthIdx, weekday1to5, nth) {
-    const first = new Date(year, monthIdx, 1);
-    const firstDow = first.getDay() || 7; // 1..7
-    let diff = weekday1to5 - firstDow;
-    if (diff < 0) diff += 7;
-    const day = 1 + diff + (nth - 1) * 7;
-    const res = new Date(year, monthIdx, day);
-    if (res.getMonth() !== monthIdx) {
-      return new Date(year, monthIdx, day - 7);
-    }
-    return res;
-  }
-
-  // ==========================================
-  // 4. SZŰRÉS, ÜTKÖZÉSVIZSGÁLAT ÉS 2027 GENERÁLÁS
-  // ==========================================
-  function getFilteredMeetings() {
-    const f = state.filters;
-    return state.meetings.filter(m => {
-      if (f.category !== 'ALL' && m.category !== f.category) return false;
-      if (f.status !== 'ALL' && m.status !== f.status) return false;
-      if (f.personId !== 'ALL') {
-        const inM = (m.mandatoryIds || []).includes(f.personId) || (m.optionalIds || []).includes(f.personId);
-        if (!inM) return false;
+  window._confirmLoadCentralData = function() {
+    if (!remoteDataCache) return;
+    showConfirm(
+      'Központi terv betöltése',
+      'Biztosan betöltöd a szerveren lévő központi data.json fájlt? Ez felülírja a böngésződben lévő helyi módosításokat.',
+      () => {
+        applyLoadedData(remoteDataCache);
+        saveState();
+        renderApp();
+        const syncBtn = document.getElementById('btn-sync-data');
+        const badge = document.getElementById('central-data-badge');
+        if (syncBtn) syncBtn.style.display = 'none';
+        if (badge) badge.style.display = 'inline-flex';
+        showToast('Központi terv (data.json) betöltve.');
       }
-      if (f.groupId !== 'ALL') {
-        const groupMembers = state.people.filter(p => (p.groups || []).includes(f.groupId)).map(p => p.id);
-        const allIds = [...(m.mandatoryIds || []), ...(m.optionalIds || [])];
-        if (!allIds.some(id => groupMembers.includes(id))) return false;
-      }
-      if (f.partnerId !== 'ALL') {
-        if (!(m.partnerIds || []).includes(f.partnerId)) return false;
-      }
-      if (f.search.trim()) {
-        const q = f.search.trim().toLowerCase();
-        const ownerName = (getPerson(m.ownerId)?.name || '').toLowerCase();
-        const hay = `${m.title} ${m.subcategory} ${m.notes} ${ownerName}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  // Személyi ütközés két rendszeres, időponttal rendelkező meeting között
-  function checkConflictPair(m1, m2) {
-    if (m1.id === m2.id) return null;
-    if (m1.frequency === 'quarterly' || m2.frequency === 'quarterly' || m1.frequency === 'once' || m2.frequency === 'once') return null;
-    if (!m1.hasTime || !m2.hasTime) return null;
-    if (Number(m1.dayOfWeek) !== Number(m2.dayOfWeek)) return null;
-
-    const commonWeeks = (m1.weeks || []).filter(w => (m2.weeks || []).includes(w));
-    if (commonWeeks.length === 0) return null;
-
-    const s1 = timeToMin(m1.startTime), e1 = s1 + Number(m1.duration);
-    const s2 = timeToMin(m2.startTime), e2 = s2 + Number(m2.duration);
-    if (!(s1 < e2 && s2 < e1)) return null;
-
-    const mand1 = m1.mandatoryIds || [], mand2 = m2.mandatoryIds || [];
-    const all1 = [...new Set([...mand1, ...(m1.optionalIds || [])])];
-    const all2 = [...new Set([...mand2, ...(m2.optionalIds || [])])];
-    const commonAll = all1.filter(id => all2.includes(id));
-    if (commonAll.length === 0) return null;
-
-    const commonMand = mand1.filter(id => mand2.includes(id));
-    const bothFixed = m1.timingType === 'fixed' && m2.timingType === 'fixed';
-    const severity = (bothFixed && commonMand.length > 0) ? 'hard' : 'soft';
-    const names = (severity === 'hard' ? commonMand : commonAll).map(id => getPerson(id)?.name || id);
-    return { severity, names };
-  }
-
-  function analyzeConflicts(list) {
-    const map = {};
-    let hardPairs = 0, softPairs = 0;
-    for (let i = 0; i < list.length; i++) {
-      for (let j = i + 1; j < list.length; j++) {
-        const c = checkConflictPair(list[i], list[j]);
-        if (!c) continue;
-        if (c.severity === 'hard') hardPairs++; else softPairs++;
-        [list[i].id, list[j].id].forEach(id => {
-          if (!map[id]) map[id] = { severity: c.severity, names: new Set() };
-          if (c.severity === 'hard') map[id].severity = 'hard';
-          c.names.forEach(n => map[id].names.add(n));
-        });
-      }
-    }
-    return { map, hardPairs, softPairs };
-  }
-
-  // 2027-es előfordulások generálása
-  function generate2027Occurrences(meetingsList, includeExcluded = false) {
-    const occs = [];
-
-    // 1. Heti / kétheti / havi (4 hetente)
-    for (let w = 1; w <= 52; w++) {
-      const monday = new Date(2027, 0, 4 + (w - 1) * 7);
-      const { cycle } = getISOWeekInfo(monday);
-      meetingsList.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once').forEach(m => {
-        if (!(m.weeks || []).includes(cycle)) return;
-        const dObj = m.hasTime ? new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + (Number(m.dayOfWeek) - 1)) : new Date(monday);
-        if (dObj.getFullYear() !== 2027) return;
-        const dk = fmtDateKey(dObj);
-        const isExcluded = (m.excludedDates || []).includes(dk);
-        if (isExcluded && !includeExcluded) return;
-        occs.push({
-          date: dObj, dateKey: dk, month: dObj.getMonth(), quarter: Math.floor(dObj.getMonth() / 3) + 1,
-          isoWeek: w, cycle, untimed: !m.hasTime, isOnce: false, isExcluded,
-          holiday: m.hasTime ? (HOLIDAYS_2027[dk] || null) : null, meeting: m
-        });
-      });
-    }
-
-    // 2. Negyedéves
-    meetingsList.filter(m => m.frequency === 'quarterly').forEach(m => {
-      const pat = QUARTER_PATTERNS[m.quarterPattern] || QUARTER_PATTERNS['3,6,9,12'];
-      pat.months.forEach(mo => {
-        const dObj = getNthWeekdayOfMonth(2027, mo, Number(m.dayOfWeek || 3), Number(m.quarterNth || 2));
-        const { isoWeek, cycle } = getISOWeekInfo(dObj);
-        const dk = fmtDateKey(dObj);
-        const isExcluded = (m.excludedDates || []).includes(dk);
-        if (isExcluded && !includeExcluded) return;
-        occs.push({
-          date: dObj, dateKey: dk, month: mo, quarter: Math.floor(mo / 3) + 1,
-          isoWeek, cycle, untimed: !m.hasTime, isOnce: false, isExcluded,
-          holiday: m.hasTime ? (HOLIDAYS_2027[dk] || null) : null, meeting: m
-        });
-      });
-    });
-
-    // 3. Egyszeri
-    meetingsList.filter(m => m.frequency === 'once' && m.singleDate).forEach(m => {
-      const parts = m.singleDate.split('-').map(Number);
-      if (parts.length !== 3 || parts[0] !== 2027) return;
-      const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
-      const { isoWeek, cycle } = getISOWeekInfo(dObj);
-      const dk = fmtDateKey(dObj);
-      occs.push({
-        date: dObj, dateKey: dk, month: dObj.getMonth(), quarter: Math.floor(dObj.getMonth() / 3) + 1,
-        isoWeek, cycle, untimed: !m.hasTime, isOnce: true, isExcluded: false,
-        holiday: HOLIDAYS_2027[dk] || null, meeting: m
-      });
-    });
-
-    occs.sort((a, b) => {
-      if (a.dateKey !== b.dateKey) return a.dateKey.localeCompare(b.dateKey);
-      if (a.untimed !== b.untimed) return a.untimed ? -1 : 1;
-      return timeToMin(a.meeting.startTime) - timeToMin(b.meeting.startTime);
-    });
-    return occs;
-  }
-
-  // ==========================================
-  // 5. FŐ RENDERELŐK
-  // ==========================================
-  function renderApp() {
-    document.querySelectorAll('#main-nav .nav-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.view === state.view);
-    });
-    renderFilterBar();
-    const root = document.getElementById('app-root');
-    if (state.view === 'planner') root.innerHTML = renderPlannerView();
-    else if (state.view === 'calendar') root.innerHTML = renderCalendarView();
-    else if (state.view === 'list') root.innerHTML = renderListView();
-    else if (state.view === 'stats') root.innerHTML = renderStatsView();
-  }
-
-  function renderFilterBar() {
-    const f = state.filters;
-    const hasFilter = f.personId !== 'ALL' || f.groupId !== 'ALL' || f.partnerId !== 'ALL' || f.category !== 'ALL' || f.status !== 'ALL' || f.search;
-    document.getElementById('filter-bar').innerHTML = `
-      <div class="filter-group">
-        <label>Személy:</label>
-        <select onchange="window._setFilter('personId', this.value)">
-          <option value="ALL">Mindenki</option>
-          ${state.people.map(p => `<option value="${p.id}" ${f.personId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Csoport:</label>
-        <select onchange="window._setFilter('groupId', this.value)">
-          <option value="ALL">Minden csoport</option>
-          ${Object.entries(GROUPS).map(([k,v]) => `<option value="${k}" ${f.groupId===k?'selected':''}>${v.label}</option>`).join('')}
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Partner:</label>
-        <select onchange="window._setFilter('partnerId', this.value)">
-          <option value="ALL">Minden partner</option>
-          ${state.partners.map(p => `<option value="${p.id}" ${f.partnerId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Kategória:</label>
-        <select onchange="window._setFilter('category', this.value)">
-          <option value="ALL">Minden kategória</option>
-          ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${f.category===k?'selected':''}>${v.label}</option>`).join('')}
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Állapot:</label>
-        <select onchange="window._setFilter('status', this.value)">
-          <option value="ALL">Mind</option>
-          <option value="final" ${f.status==='final'?'selected':''}>Végleges</option>
-          <option value="draft" ${f.status==='draft'?'selected':''}>Tervezet</option>
-        </select>
-      </div>
-      ${hasFilter ? `<button class="btn btn-sm btn-outline" onclick="window._resetFilters()">Szűrők törlése</button>` : ''}
-    `;
-  }
-
-  // --- A) TERVEZŐ NÉZET ---
-  function renderPlannerView() {
-    const filtered = getFilteredMeetings();
-    const regular = filtered.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once');
-    const quarterly = filtered.filter(m => m.frequency === 'quarterly');
-    const onceList = filtered.filter(m => m.frequency === 'once').sort((a,b) => (a.singleDate||'').localeCompare(b.singleDate||''));
-
-    const sub = state.plannerSub;
-    const { map: confMap, hardPairs, softPairs } = analyzeConflicts(regular);
-
-    let mainBody = '';
-    if (sub === 'MATRIX') {
-      mainBody = renderMatrix4Weeks(regular, confMap);
-    } else {
-      mainBody = renderTimeGrid(regular, sub, confMap);
-    }
-
-    const isoInfo = CYCLES.includes(sub)
-      ? `<span class="card-sub">2027-es ISO naptári hetek (${sub} hét): <strong>${getISOWeeksForCycle(sub).join('., ')}. hét</strong></span>`
-      : `<span class="card-sub">2027. 1. ISO hét = jan. 4. (${CYCLES[state.startWeekOffset]} hét)</span>`;
-
-    return `
-      <div class="card">
-        <div class="card-header">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div class="subnav">
-              <button class="subnav-btn ${sub==='MATRIX'?'active':''}" onclick="window._setPlannerSub('MATRIX')">4 hetes mátrix (A–D)</button>
-              <button class="subnav-btn ${sub==='ALL'?'active':''}" onclick="window._setPlannerSub('ALL')">Összesített (A–D)</button>
-              ${CYCLES.map(w => `<button class="subnav-btn ${sub===w?'active':''}" onclick="window._setPlannerSub('${w}')">${w} hét</button>`).join('')}
-            </div>
-            ${isoInfo}
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            ${hardPairs > 0 ? `<span class="badge badge-hard">! ${hardPairs} kemény ütközés</span>` : `<span class="badge badge-final">0 kemény ütközés</span>`}
-            ${softPairs > 0 ? `<span class="badge badge-soft">${softPairs} figyelmeztetés</span>` : ''}
-          </div>
-        </div>
-        ${mainBody}
-      </div>
-
-      <!-- Negyedéves panel -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Negyedéves meetingek (fix hónapokhoz kötve)</span>
-          <span class="card-sub">${quarterly.length} db</span>
-        </div>
-        ${quarterly.length === 0 ? `<p class="card-sub">Nincs rögzített negyedéves meeting a jelenlegi szűrésben.</p>` : `
-          <div class="compact-grid">
-            ${quarterly.map(m => {
-              const pat = QUARTER_PATTERNS[m.quarterPattern]?.label || '';
-              return `
-                <div class="compact-card cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''}" onclick="openMeetingModal('${m.id}')">
-                  <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-                    <strong style="font-size:12.5px;">${esc(m.title)}</strong>
-                    <span class="badge ${m.status==='final'?'badge-final':'badge-draft'}">${m.status==='final'?'Végleges':'Tervezet'}</span>
-                  </div>
-                  <div style="font-size:11.5px;margin-top:4px;">${pat} · ${m.hasTime ? `${m.quarterNth}. ${DAYS_HU[m.dayOfWeek]}, ${m.startTime} (${m.duration}p)` : `Időpont egyeztetés alatt (${m.duration}p)`}</div>
-                  <div style="font-size:11px;opacity:0.85;margin-top:4px;">Owner: ${esc(getPerson(m.ownerId)?.name || '–')}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `}
-      </div>
-
-      <!-- Egyszeri mérföldkövek panel -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Egyszeri 2027-es alkalmak (mérföldkövek)</span>
-          <span class="card-sub">${onceList.length} db</span>
-        </div>
-        ${onceList.length === 0 ? `<p class="card-sub">Nincs rögzített egyszeri alkalom a jelenlegi szűrésben.</p>` : `
-          <div class="compact-grid">
-            ${onceList.map(m => `
-              <div class="compact-card cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''}" onclick="openMeetingModal('${m.id}')">
-                <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-                  <strong style="font-size:12.5px;">${esc(m.title)}</strong>
-                  <span class="badge badge-once">Egyszeri</span>
-                </div>
-                <div style="font-size:11.5px;margin-top:4px;">${m.singleDate} · ${m.hasTime ? `${m.startTime}–${endTimeStr(m.startTime, m.duration)} (${m.duration}p)` : `Időpont egyeztetés alatt (${m.duration}p)`}</div>
-                <div style="font-size:11px;opacity:0.85;margin-top:4px;">Owner: ${esc(getPerson(m.ownerId)?.name || '–')}</div>
-              </div>
-            `).join('')}
-          </div>
-        `}
-      </div>
-    `;
-  }
-
-  function renderMatrix4Weeks(regular, confMap) {
-    const pid = state.filters.personId;
-    const rows = CYCLES.map(w => {
-      const wMeetings = regular.filter(m => (m.weeks || []).includes(w));
-      let totalMin = 0, optMin = 0;
-      wMeetings.forEach(m => {
-        const d = Number(m.duration || 0);
-        if (pid !== 'ALL' && !(m.mandatoryIds || []).includes(pid) && (m.optionalIds || []).includes(pid)) {
-          optMin += d;
-        } else {
-          totalMin += d;
-        }
-      });
-      const isoWeeks = getISOWeeksForCycle(w);
-
-      const dayCells = [1,2,3,4,5].map(day => {
-        const cellM = wMeetings
-          .filter(m => m.hasTime && Number(m.dayOfWeek) === day)
-          .sort((a,b) => timeToMin(a.startTime) - timeToMin(b.startTime));
-        return `<td>${cellM.map(m => renderMatrixChip(m, confMap[m.id])).join('')}</td>`;
-      }).join('');
-
-      const flexCellM = wMeetings.filter(m => !m.hasTime);
-      const flexCell = `<td class="cell-flex">${flexCellM.map(m => renderMatrixChip(m, confMap[m.id], true)).join('')}</td>`;
-
-      return `
-        <tr>
-          <td class="cell-week">
-            <div style="display:flex;align-items:center;">
-              <span class="week-letter-badge">${w}</span>
-              <strong>${w} hét</strong>
-            </div>
-            <div class="iso-list">ISO: ${isoWeeks.slice(0,6).join(', ')}... (${isoWeeks.length} hét)</div>
-            <div class="week-stat">
-              ${wMeetings.length} db · ${(totalMin/60).toFixed(1)} ó
-              ${optMin > 0 ? `<br><span>+${(optMin/60).toFixed(1)} ó opc.</span>` : ''}
-            </div>
-          </td>
-          ${dayCells}
-          ${flexCell}
-        </tr>
-      `;
-    }).join('');
-
-    return `
-      <div class="matrix-wrap">
-        <table class="matrix-table">
-          <thead>
-            <tr>
-              <th class="col-week">Ciklus / ISO hetek</th>
-              <th>Hétfő</th><th>Kedd</th><th>Szerda</th><th>Csütörtök</th><th>Péntek</th>
-              <th class="col-flex">Rugalmas / egyezt.</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  function renderMatrixChip(m, conf, isUntimed = false) {
-    const confCls = conf ? (conf.severity === 'hard' ? 'conflict-hard' : 'conflict-soft') : '';
-    const confTip = conf ? `Ütközés (${conf.severity==='hard'?'kemény':'figy.'}): ${Array.from(conf.names).join(', ')}` : m.title;
-    return `
-      <div class="m-chip cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''} ${confCls}" onclick="openMeetingModal('${m.id}')" title="${esc(confTip)}">
-        <div class="m-chip-top">
-          <span>${isUntimed ? `${m.duration}p` : `${m.startTime}–${endTimeStr(m.startTime, m.duration)}`}</span>
-          <span>${m.status==='draft'?'Terv. ':''}${m.timingType==='flexible'?'Rug.':''}</span>
-        </div>
-        <div class="m-chip-title">${esc(m.title)}</div>
-        ${conf ? `<div style="font-size:9.5px;font-weight:700;color:${conf.severity==='hard'?'#b91c1c':'#b45309'};margin-top:2px;">! ${esc(Array.from(conf.names).join(', '))}</div>` : ''}
-      </div>
-    `;
-  }
-
-  function renderTimeGrid(regular, sub, confMap) {
-    const visible = sub === 'ALL' ? regular : regular.filter(m => (m.weeks || []).includes(sub));
-    const untimed = visible.filter(m => !m.hasTime);
-    const timed = visible.filter(m => m.hasTime);
-
-    const untimedHtml = untimed.length > 0 ? `
-      <div class="untimed-strip">
-        <strong style="font-size:12px;color:#92400e;">Időpontra váró / Rugalmas (${untimed.length} db):</strong>
-        ${untimed.map(m => `
-          <span class="m-chip cat-${m.category} is-flexible" style="margin:0;display:inline-block;" onclick="openMeetingModal('${m.id}')">
-            <strong>${esc(m.title)}</strong> (${(m.weeks||[]).join('+')}, ${m.duration}p)
-          </span>
-        `).join('')}
-      </div>
-    ` : '';
-
-    const hoursHtml = Array.from({length: 10}, (_, i) => {
-      const h = 8 + i;
-      return `<div class="tg-hour-label" style="top:${i*60}px;">${String(h).padStart(2,'0')}:00</div>`;
-    }).join('');
-
-    const dayCols = [1,2,3,4,5].map(day => {
-      const dayEvents = timed.filter(m => Number(m.dayOfWeek) === day).sort((a,b) => timeToMin(a.startTime) - timeToMin(b.startTime));
-      // Egyszerű oszlop-szétosztás átfedésnél
-      const cols = [];
-      const placed = dayEvents.map(m => {
-        const start = Math.max(480, timeToMin(m.startTime));
-        const end = Math.min(1020, start + Number(m.duration));
-        let colIdx = cols.findIndex(cEnd => cEnd <= start);
-        if (colIdx === -1) { colIdx = cols.length; cols.push(end); }
-        else cols[colIdx] = end;
-        return { m, start, end, colIdx };
-      });
-      const totalCols = Math.max(cols.length, 1);
-
-      const evHtml = placed.map(({ m, start, end, colIdx }) => {
-        const top = start - 480;
-        const height = Math.max(22, end - start);
-        const width = 100 / totalCols;
-        const left = colIdx * width;
-        const conf = confMap[m.id];
-        const confCls = conf ? (conf.severity === 'hard' ? 'conflict-hard' : 'conflict-soft') : '';
-        return `
-          <div class="tg-event cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''} ${confCls}"
-               style="top:${top}px;height:${height}px;left:calc(${left}% + 2px);width:calc(${width}% - 4px);"
-               onclick="openMeetingModal('${m.id}')"
-               title="${esc(m.title)} (${m.startTime}–${endTimeStr(m.startTime, m.duration)})">
-            <div class="tg-event-time">${m.startTime} · ${(m.weeks||[]).join('+')}${m.timingType==='flexible'?' · Rug.':''}</div>
-            <div class="tg-event-title">${esc(m.title)}</div>
-          </div>
-        `;
-      }).join('');
-
-      return `<div class="tg-day-col">${evHtml}</div>`;
-    }).join('');
-
-    return `
-      ${untimedHtml}
-      <div class="timegrid-wrap">
-        <div class="timegrid">
-          <div class="tg-head">Idő</div>
-          <div class="tg-head">Hétfő</div>
-          <div class="tg-head">Kedd</div>
-          <div class="tg-head">Szerda</div>
-          <div class="tg-head">Csütörtök</div>
-          <div class="tg-head">Péntek</div>
-          <div class="tg-time-col">${hoursHtml}</div>
-          ${dayCols}
-        </div>
-      </div>
-    `;
-  }
-
-  // --- B) 2027 NAPTÁR ---
-  function renderCalendarView() {
-    const filtered = getFilteredMeetings();
-    const occs = generate2027Occurrences(filtered, state.showExcluded);
-
-    const controls = `
-      <div class="card">
-        <div class="card-header" style="margin-bottom:0;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div class="subnav">
-              <button class="subnav-btn ${state.calMode==='month'?'active':''}" onclick="window._setCalMode('month')">Havi nézet</button>
-              <button class="subnav-btn ${state.calMode==='year'?'active':''}" onclick="window._setCalMode('year')">Éves áttekintő (2027)</button>
-            </div>
-            <div class="filter-group">
-              <label>2027. 1. hét (jan. 4.) =</label>
-              <select onchange="window._setStartOffset(this.value)">
-                ${CYCLES.map((c,i) => `<option value="${i}" ${state.startWeekOffset===i?'selected':''}>${c} hét</option>`).join('')}
-              </select>
-            </div>
-            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" ${state.showExcluded?'checked':''} onchange="window._toggleShowExcluded(this.checked)">
-              Elmaradó (törölt) alkalmak mutatása
-            </label>
-          </div>
-          ${state.calMode === 'month' ? `
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button class="btn btn-sm btn-outline" onclick="window._stepMonth(-1)">&larr;</button>
-              <strong style="min-width:110px;text-align:center;">2027. ${MONTHS_HU[state.calMonth]}</strong>
-              <button class="btn btn-sm btn-outline" onclick="window._stepMonth(1)">&rarr;</button>
-            </div>
-          ` : ''}
-        </div>
-      </div>
-    `;
-
-    if (state.calMode === 'year') {
-      const monthsHtml = MONTHS_HU.map((name, idx) => {
-        const mOccs = occs.filter(o => o.month === idx && !o.isExcluded);
-        const holCount = mOccs.filter(o => o.holiday).length;
-        const hrs = mOccs.reduce((s, o) => s + Number(o.meeting.duration)/60, 0);
-        return `
-          <div class="year-month-card" onclick="window._openMonth(${idx})">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>2027. ${name}</strong>
-              <span class="badge badge-draft">${mOccs.length} alk.</span>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Összesen: <strong>${hrs.toFixed(1)} óra</strong></div>
-            ${holCount > 0 ? `<div style="font-size:11px;color:#be123c;font-weight:700;margin-top:4px;">! ${holCount} alkalom ünnepnapra esik</div>` : ''}
-          </div>
-        `;
-      }).join('');
-      return `${controls}<div class="year-grid">${monthsHtml}</div>`;
-    }
-
-    // Havi rács
-    const year = 2027, mo = state.calMonth;
-    const first = new Date(year, mo, 1);
-    const startDow = first.getDay() || 7;
-    const cursor = new Date(year, mo, 1 - (startDow - 1));
-    let rowsHtml = '';
-
-    for (let r = 0; r < 6; r++) {
-      if (r > 0 && cursor.getMonth() !== mo && cursor.getFullYear() >= 2027 && cursor > first) break;
-      const weekMonday = new Date(cursor);
-      const { isoYear, isoWeek, cycle } = getISOWeekInfo(weekMonday);
-      const weekUntimed = occs.filter(o => o.untimed && o.isoWeek === isoWeek && o.date.getFullYear() === 2027);
-
-      rowsHtml += `
-        <div class="cal-week-cell">
-          <span>${isoWeek}. hét</span>
-          ${isoYear === 2027 ? `<span class="week-letter-badge" style="margin:0;width:22px;height:22px;font-size:11px;">${cycle}</span>` : `<small style="color:var(--text-muted);">2026</small>`}
-        </div>
-      `;
-
-      for (let d = 0; d < 7; d++) {
-        const cellDate = new Date(cursor);
-        const dk = fmtDateKey(cellDate);
-        const inMonth = cellDate.getMonth() === mo && cellDate.getFullYear() === 2027;
-        const isWknd = d >= 5;
-        const hol = HOLIDAYS_2027[dk];
-        const dayOccs = occs.filter(o => !o.untimed && o.dateKey === dk);
-
-        rowsHtml += `
-          <div class="cal-day-cell ${!inMonth?'other-month':''} ${isWknd?'weekend':''} ${hol?'holiday':''}">
-            <div class="cal-day-num">
-              <span>${cellDate.getDate()}.</span>
-              ${hol ? `<span class="cal-holiday-lbl" title="${esc(hol)}">${esc(hol)}</span>` : ''}
-            </div>
-            ${dayOccs.map(o => {
-              const m = o.meeting;
-              const onclick = o.isOnce
-                ? `openMeetingModal('${m.id}')`
-                : `openOccModal('${m.id}','${o.dateKey}',${o.isExcluded})`;
-              return `
-                <div class="cal-ev cat-${m.category} ${o.isExcluded?'excluded':''} ${m.timingType==='flexible'?'is-flexible':''}"
-                     onclick="${onclick}" title="${esc(m.title)}${hol ? ' (Ünnepnap: '+hol+')' : ''}">
-                  ${hol && !o.isExcluded ? '! ' : ''}${o.isOnce ? '[1×] ' : ''}${m.startTime} ${esc(m.title)}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-        cursor.setDate(cursor.getDate() + 1);
-      }
-
-      if (weekUntimed.length > 0) {
-        rowsHtml += `
-          <div class="cal-untimed-row">
-            <strong style="color:#92400e;">${isoWeek}. hét (${cycle}) – időpont egyeztetés alatt:</strong>
-            ${weekUntimed.map(o => {
-              const onclick = o.isOnce ? `openMeetingModal('${o.meeting.id}')` : `openOccModal('${o.meeting.id}','${o.dateKey}',${o.isExcluded})`;
-              return `<span class="cal-ev cat-${o.meeting.category} is-flexible ${o.isExcluded?'excluded':''}" onclick="${onclick}">${esc(o.meeting.title)} (${o.meeting.duration}p)</span>`;
-            }).join('')}
-          </div>
-        `;
-      }
-    }
-
-    return `
-      ${controls}
-      <div class="card" style="padding:0;overflow-x:auto;">
-        <div class="cal-grid">
-          <div class="cal-head">Hét / Ciklus</div>
-          <div class="cal-head">Hétfő</div><div class="cal-head">Kedd</div><div class="cal-head">Szerda</div>
-          <div class="cal-head">Csütörtök</div><div class="cal-head">Péntek</div><div class="cal-head">Szombat</div><div class="cal-head">Vasárnap</div>
-          ${rowsHtml}
-        </div>
-      </div>
-    `;
-  }
-
-  // --- C) LISTA & JEGYZETEK ---
-  function renderListView() {
-    const filtered = getFilteredMeetings();
-    return `
-      <div class="card">
-        <div class="card-header" style="margin-bottom:0;">
-          <input type="text" style="width:100%;max-width:380px;" placeholder="Keresés megnevezés, alkategória, gazda vagy jegyzet szerint..." value="${esc(state.filters.search)}" oninput="window._setFilter('search', this.value)">
-          <span class="card-sub">${filtered.length} találat</span>
-        </div>
-      </div>
-      <div class="list-grid">
-        ${filtered.map(m => {
-          const cat = CATEGORIES[m.category] || CATEGORIES.one_on_one;
-          let sched = '';
-          if (m.frequency === 'once') sched = `Egyszeri · ${m.singleDate} · ${m.hasTime ? m.startTime : 'Rugalmas'}`;
-          else if (m.frequency === 'quarterly') sched = `${QUARTER_PATTERNS[m.quarterPattern]?.label || ''} · ${m.hasTime ? `${m.quarterNth}. ${DAYS_HU[m.dayOfWeek]}, ${m.startTime}` : 'Rugalmas'}`;
-          else sched = `${FREQ_LABELS[m.frequency]} (${(m.weeks||[]).join('+')}) · ${m.hasTime ? `${DAYS_HU[m.dayOfWeek]} ${m.startTime}` : 'Rugalmas'}`;
-          const excl = (m.excludedDates || []).length;
-
-          return `
-            <div class="list-card cat-${m.category}" style="background:#fff;">
-              <div>
-                <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-                  <span class="badge badge-draft">${cat.short}</span>
-                  <div style="display:flex;gap:4px;">
-                    ${m.frequency==='once'?'<span class="badge badge-once">Egyszeri</span>':''}
-                    ${m.timingType==='flexible'?'<span class="badge badge-flex">Rugalmas</span>':''}
-                    ${excl>0?`<span class="badge badge-hard">${excl} kivétel</span>`:''}
-                    <span class="badge ${m.status==='final'?'badge-final':'badge-draft'}">${m.status==='final'?'Végleges':'Tervezet'}</span>
-                  </div>
-                </div>
-                <strong style="font-size:14px;display:block;color:var(--text);">${esc(m.title)}</strong>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(m.subcategory)}</div>
-                <div style="font-size:12px;font-weight:600;color:var(--text);margin-top:8px;">${sched} (${m.duration} perc)</div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
-                  Owner: <strong>${esc(getPerson(m.ownerId)?.name || '–')}</strong> · Cél: ${GOALS[m.goal] || '–'}
-                </div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
-                  Kötelező: ${(m.mandatoryIds||[]).map(id => getPerson(id)?.name).filter(Boolean).join(', ') || '–'}
-                  ${(m.optionalIds||[]).length ? `<br>Opcionális: ${m.optionalIds.map(id => getPerson(id)?.name).filter(Boolean).join(', ')}` : ''}
-                  ${(m.partnerIds||[]).length ? `<br>Partnerek: ${m.partnerIds.map(id => getPartner(id)?.name).filter(Boolean).join(', ')}` : ''}
-                </div>
-                ${m.notes ? `<div style="margin-top:8px;padding:8px;background:var(--surface-alt);border-radius:6px;font-size:12px;color:#334155;white-space:pre-line;">${esc(m.notes)}</div>` : ''}
-              </div>
-              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-                <button class="btn btn-sm btn-outline" onclick="openMeetingModal('${m.id}')">Szerkesztés</button>
-                <button class="btn btn-sm btn-outline" onclick="window._dupMeeting('${m.id}')">Duplikálás</button>
-                <button class="btn btn-sm btn-danger-soft" onclick="window._askDelete('${m.id}')">Törlés</button>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  // --- D) KIMUTATÁS & TERHELÉS ---
-  function renderStatsView() {
-    const filtered = getFilteredMeetings();
-    const occs = generate2027Occurrences(filtered, false);
-    const regOccs = occs.filter(o => !o.isOnce);
-    const onceOccs = occs.filter(o => o.isOnce);
-    const { hardPairs, softPairs } = analyzeConflicts(filtered.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once' && m.hasTime));
-
-    const pStats = {};
-    state.people.forEach(p => pStats[p.id] = { name: p.name, mandMin: 0, optMin: 0, onceMin: 0 });
-    regOccs.forEach(o => {
-      const d = Number(o.meeting.duration);
-      (o.meeting.mandatoryIds || []).forEach(id => { if (pStats[id]) pStats[id].mandMin += d; });
-      (o.meeting.optionalIds || []).forEach(id => { if (pStats[id]) pStats[id].optMin += d; });
-    });
-    onceOccs.forEach(o => {
-      const d = Number(o.meeting.duration);
-      const ids = [...new Set([...(o.meeting.mandatoryIds || []), ...(o.meeting.optionalIds || [])])];
-      ids.forEach(id => { if (pStats[id]) pStats[id].onceMin += d; });
-    });
-
-    const sortedP = Object.values(pStats).map(s => {
-      const mandYear = s.mandMin / 60, optYear = s.optMin / 60, onceYear = s.onceMin / 60;
-      const mandWeek = mandYear / 52, optWeek = optYear / 52;
-      return {
-        ...s, mandYear, optYear, onceYear, mandWeek, optWeek,
-        totWeek: mandWeek + optWeek,
-        mandPct: (mandWeek / 40) * 100,
-        optPct: (optWeek / 40) * 100
-      };
+    );
+  };
     }).sort((a,b) => b.totWeek - a.totWeek);
     const maxWeek = Math.max(...sortedP.map(p => p.totWeek), 1);
 
@@ -2761,8 +2098,8 @@
 
   window.exportJSON = function() {
     const data = JSON.stringify({ people: state.people, partners: state.partners, meetings: state.meetings, startWeekOffset: state.startWeekOffset }, null, 2);
-    downloadFile(data, '2027-meeting-tervezo-mentes.json', 'application/json');
-    showToast('JSON mentés letöltve.');
+    downloadFile(data, 'data.json', 'application/json');
+    showToast('data.json letöltve (feltölthető GitHubra).');
   };
 
   window.importJSON = function(e) {
@@ -2862,6 +2199,7 @@
   // Indítás
   loadState();
   renderApp();
+  checkCentralDataJson();
 })();
 </script>
 </body>

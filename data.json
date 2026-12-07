@@ -1,0 +1,934 @@
+{
+  "people": [
+    {
+      "id": "p_erhard",
+      "name": "Szabados Erhard",
+      "groups": [
+        "mkt_lead"
+      ]
+    },
+    {
+      "id": "p_agnes",
+      "name": "Tuboly Ágnes",
+      "groups": [
+        "mkt_team"
+      ]
+    },
+    {
+      "id": "p_petra",
+      "name": "Zick Petra",
+      "groups": [
+        "mkt_team"
+      ]
+    },
+    {
+      "id": "p_bianka",
+      "name": "Halla Bianka",
+      "groups": [
+        "mkt_team",
+        "bm"
+      ]
+    },
+    {
+      "id": "p_reka",
+      "name": "Homonnay Réka",
+      "groups": [
+        "mkt_team",
+        "bm"
+      ]
+    },
+    {
+      "id": "p_gabor",
+      "name": "Németh Gábor",
+      "groups": [
+        "mkt_team",
+        "bm"
+      ]
+    },
+    {
+      "id": "p_peter",
+      "name": "Mester Péter",
+      "groups": [
+        "comm_dir"
+      ]
+    },
+    {
+      "id": "p_arpad",
+      "name": "Márton Árpád",
+      "groups": [
+        "sales_dom"
+      ]
+    },
+    {
+      "id": "p_krisztian",
+      "name": "Szabó Krisztián",
+      "groups": [
+        "sales_dom"
+      ]
+    },
+    {
+      "id": "p_attila",
+      "name": "Takács Attila",
+      "groups": [
+        "sales_dom"
+      ]
+    },
+    {
+      "id": "p_emoke",
+      "name": "Romhányi Emőke",
+      "groups": [
+        "sales_exp"
+      ]
+    },
+    {
+      "id": "p_kornel",
+      "name": "Simon Kornél",
+      "groups": [
+        "sales_exp"
+      ]
+    },
+    {
+      "id": "p_tamas",
+      "name": "Torontáli Tamás",
+      "groups": [
+        "sales_exp"
+      ]
+    }
+  ],
+  "partners": [
+    {
+      "id": "pt_ro",
+      "name": "Románia",
+      "type": "subsidiary"
+    },
+    {
+      "id": "pt_pl",
+      "name": "Lengyelország",
+      "type": "subsidiary"
+    },
+    {
+      "id": "pt_it",
+      "name": "Olaszország",
+      "type": "subsidiary"
+    },
+    {
+      "id": "pt_alka",
+      "name": "Alka",
+      "type": "distributor"
+    },
+    {
+      "id": "pt_emco",
+      "name": "Emco",
+      "type": "distributor"
+    },
+    {
+      "id": "pt_egy",
+      "name": "Egyéb",
+      "type": "distributor"
+    },
+    {
+      "id": "pt_ag",
+      "name": "Ügynökség",
+      "type": "agency"
+    }
+  ],
+  "meetings": [
+    {
+      "id": "m_1796637275876",
+      "isDemo": false,
+      "title": "1/1 Státusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_reka",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "10:00",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_reka"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637362886",
+      "isDemo": false,
+      "title": "Csapat meeting",
+      "category": "mkt_internal",
+      "subcategory": "Marketing csapat + Marketing vezető",
+      "status": "final",
+      "goal": "strategy",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 1,
+      "startTime": "13:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_agnes",
+        "p_petra",
+        "p_bianka",
+        "p_reka",
+        "p_gabor"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637511634",
+      "isDemo": false,
+      "title": "Kereskedelmi vezetői meeting",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "biweekly",
+      "weeks": [
+        "B",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 1,
+      "startTime": "14:00",
+      "duration": 120,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_peter",
+        "p_arpad",
+        "p_attila",
+        "p_emoke",
+        "p_kornel",
+        "p_tamas"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637599252",
+      "isDemo": false,
+      "title": "1/1 Státusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "09:00",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_gabor"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637661978",
+      "isDemo": false,
+      "title": "1/1 Sátusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "09:30",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_bianka"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637741488",
+      "isDemo": false,
+      "title": "Heti operatív meeting",
+      "category": "mkt_internal",
+      "subcategory": "Marketing csapat önmagában",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 1,
+      "startTime": "10:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_agnes",
+        "p_petra",
+        "p_bianka",
+        "p_reka"
+      ],
+      "optionalIds": [
+        "p_gabor"
+      ],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637882830",
+      "isDemo": false,
+      "title": "1/1 Státusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "13:00",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_agnes"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637913992",
+      "isDemo": false,
+      "title": "1/1 Státusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "13:30",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_petra"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796637965356",
+      "isDemo": false,
+      "title": "1/1 Státusz meeting",
+      "category": "one_on_one",
+      "subcategory": "Státusz meeting",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 2,
+      "startTime": "14:30",
+      "duration": 120,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_peter"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638056680",
+      "isDemo": false,
+      "title": "Ügynökségi státusz meeting",
+      "category": "mkt_external",
+      "subcategory": "Marketing csapat + Ügynökség",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "weekly",
+      "weeks": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 3,
+      "startTime": "10:30",
+      "duration": 90,
+      "mandatoryIds": [
+        "p_agnes",
+        "p_petra",
+        "p_bianka",
+        "p_reka"
+      ],
+      "optionalIds": [
+        "p_gabor"
+      ],
+      "partnerIds": [
+        "pt_ag"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638167240",
+      "isDemo": false,
+      "title": "Peer to peer",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "A"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "09:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_kornel"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638199996",
+      "isDemo": false,
+      "title": "Peer to peer",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "A"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "10:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_emoke"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638239810",
+      "isDemo": false,
+      "title": "Peer to peer",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "A"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "11:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_tamas"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638277214",
+      "isDemo": false,
+      "title": "Peer to peer",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "A"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "13:00",
+      "duration": 90,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_arpad",
+        "p_krisztian"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638339326",
+      "isDemo": false,
+      "title": "Peer to peer",
+      "category": "one_on_one",
+      "subcategory": "Peer-to-peer",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "A"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "14:30",
+      "duration": 30,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_attila"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638428724",
+      "isDemo": false,
+      "title": "MPR (csapat)",
+      "category": "bm_meeting",
+      "subcategory": "Brand managerek + Marketing vezető",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "B"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "09:00",
+      "duration": 150,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_bianka",
+        "p_reka",
+        "p_gabor"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638532264",
+      "isDemo": false,
+      "title": "Belföld sales workshop",
+      "category": "bm_meeting",
+      "subcategory": "Brand managerek + Marketing vezető + Sales / Leányvállalat / Disztribútor",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "C"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 3,
+      "startTime": "09:00",
+      "duration": 90,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_bianka",
+        "p_reka",
+        "p_arpad",
+        "p_krisztian"
+      ],
+      "optionalIds": [
+        "p_agnes",
+        "p_petra",
+        "p_gabor",
+        "p_attila"
+      ],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638627618",
+      "isDemo": false,
+      "title": "Export sales workshop",
+      "category": "bm_meeting",
+      "subcategory": "Brand managerek + Marketing vezető + Sales / Leányvállalat / Disztribútor",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "C"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 3,
+      "startTime": "13:00",
+      "duration": 90,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_bianka",
+        "p_reka",
+        "p_gabor",
+        "p_emoke",
+        "p_kornel",
+        "p_tamas"
+      ],
+      "optionalIds": [
+        "p_agnes",
+        "p_attila"
+      ],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638772198",
+      "isDemo": false,
+      "title": "Portfólió check",
+      "category": "bm_meeting",
+      "subcategory": "Brand managerek + Marketing vezető + Sales / Leányvállalat / Disztribútor",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "quarterly",
+      "weeks": [],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 4,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 4,
+      "startTime": "09:00",
+      "duration": 90,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_agnes",
+        "p_bianka",
+        "p_reka",
+        "p_gabor",
+        "p_arpad",
+        "p_krisztian",
+        "p_attila",
+        "p_emoke",
+        "p_kornel",
+        "p_tamas"
+      ],
+      "optionalIds": [
+        "p_petra",
+        "p_peter"
+      ],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638918858",
+      "isDemo": false,
+      "title": "1to1",
+      "category": "one_on_one",
+      "subcategory": "1to1 megbeszélés (people management)",
+      "status": "final",
+      "goal": "people",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "09:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_agnes"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796638955982",
+      "isDemo": false,
+      "title": "1to1",
+      "category": "one_on_one",
+      "subcategory": "1to1 megbeszélés (people management)",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "10:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_petra"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796639004570",
+      "isDemo": false,
+      "title": "1to1",
+      "category": "one_on_one",
+      "subcategory": "1to1 megbeszélés (people management)",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "11:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_gabor"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796639035746",
+      "isDemo": false,
+      "title": "1to1",
+      "category": "one_on_one",
+      "subcategory": "1to1 megbeszélés (people management)",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "13:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_reka"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    },
+    {
+      "id": "m_1796639069094",
+      "isDemo": false,
+      "title": "1to1",
+      "category": "one_on_one",
+      "subcategory": "1to1 megbeszélés (people management)",
+      "status": "final",
+      "goal": "status",
+      "ownerId": "p_erhard",
+      "frequency": "monthly",
+      "weeks": [
+        "D"
+      ],
+      "quarterPattern": "3,6,9,12",
+      "quarterNth": 2,
+      "singleDate": "",
+      "excludedDates": [],
+      "timingType": "fixed",
+      "hasTime": true,
+      "dayOfWeek": 5,
+      "startTime": "14:00",
+      "duration": 60,
+      "mandatoryIds": [
+        "p_erhard",
+        "p_bianka"
+      ],
+      "optionalIds": [],
+      "partnerIds": [],
+      "notes": ""
+    }
+  ],
+  "startWeekOffset": 0
+}
