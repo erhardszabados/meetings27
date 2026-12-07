@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027-es Meeting Struktúra Tervező</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --header: #0f172a;
+    --header-light: #1e293b;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --primary: #1e293b;
+    --primary-hover: #0f172a;
+    --accent: #2563eb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+
+    /* Kategória színek */
+    --c-1on1-bg: #eff6ff;
+    --c-1on1-bd: #93c5fd;
+    --c-1on1-tx: #1e40af;
+    --c-1on1-bar: #2563eb;
+
+    --c-mkt-in-bg: #ecfdf5;
+    --c-mkt-in-bd: #6ee7b7;
+    --c-mkt-in-tx: #065f46;
+    --c-mkt-in-bar: #10b981;
+
+    --c-mkt-out-bg: #fff7ed;
+    --c-mkt-out-bd: #fdba74;
+    --c-mkt-out-tx: #9a3412;
+    --c-mkt-out-bar: #f97316;
+
+    --c-bm-bg: #f5f3ff;
+    --c-bm-bd: #c4b5fd;
+    --c-bm-tx: #5b21b6;
+    --c-bm-bar: #7c3aed;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* Felső fejléc */
+  .topbar {
+    background: var(--header);
+    color: #fff;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand small { display: block; font-size: 11px; color: #94a3b8; font-weight: 400; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--header-light); color: #fff; }
+  .nav-btn.active { background: #3b82f6; color: #fff; }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+  }
+
+  /* Gombok */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-dark { background: var(--header-light); color: #fff; border-color: #334155; }
+  .btn-dark:hover { background: #334155; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border-strong); }
+  .btn-outline:hover { background: var(--surface-alt); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+  .btn-danger-soft:hover { background: #fee2e2; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  /* Szűrősáv */
+  .filterbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .filter-group label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  select, input[type="text"], input[type="date"], textarea {
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 6px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+  }
+
+  /* Fő konténer */
+  .main-container {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+  }
+
+  /* Prezentációs mód */
+  body.presentation-mode .topbar,
+  body.presentation-mode .hide-in-pres { display: none !important; }
+  body.presentation-mode .main-container { padding-top: 12px; }
+  .pres-exit-bar {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 60;
+    background: rgba(15,23,42,0.9);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+  }
+  body.presentation-mode .pres-exit-bar { display: flex; }
+
+  /* Kártyák & Panelek */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* Alnézet váltó */
+  .subnav {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .subnav-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .subnav-btn:hover { color: var(--text); }
+  .subnav-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Jelvények */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .badge-final { background: #dcfce7; color: #166534; }
+  .badge-draft { background: #e2e8f0; color: #475569; }
+  .badge-flex { background: #fef3c7; color: #92400e; }
+  .badge-once { background: #e0f2fe; color: #0369a1; }
+  .badge-hard { background: #fee2e2; color: #b91c1c; }
+  .badge-soft { background: #fef3c7; color: #b45309; }
+
+  /* Kategória stílusok */
+  .cat-one_on_one { background: var(--c-1on1-bg); border-color: var(--c-1on1-bd); color: var(--c-1on1-tx); border-left: 3.5px solid var(--c-1on1-bar); }
+  .cat-mkt_internal { background: var(--c-mkt-in-bg); border-color: var(--c-mkt-in-bd); color: var(--c-mkt-in-tx); border-left: 3.5px solid var(--c-mkt-in-bar); }
+  .cat-mkt_external { background: var(--c-mkt-out-bg); border-color: var(--c-mkt-out-bd); color: var(--c-mkt-out-tx); border-left: 3.5px solid var(--c-mkt-out-bar); }
+  .cat-bm_meeting { background: var(--c-bm-bg); border-color: var(--c-bm-bd); color: var(--c-bm-tx); border-left: 3.5px solid var(--c-bm-bar); }
+
+  .is-flexible { border-style: dashed !important; }
+  .is-draft {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,0.45),
+      rgba(255,255,255,0.45) 5px,
+      transparent 5px,
+      transparent 10px
+    );
+  }
+  .conflict-hard { outline: 2px solid var(--danger); box-shadow: 0 0 0 2px rgba(220,38,38,0.18); }
+  .conflict-soft { outline: 2px solid var(--warn); box-shadow: 0 0 0 2px rgba(217,119,6,0.18); }
+
+  /* 4 hetes mátrix */
+  .matrix-wrap { overflow-x: auto; }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 960px;
+    table-layout: fixed;
+  }
+  .matrix-table th {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    text-align: left;
+  }
+  .matrix-table th.col-week { width: 155px; }
+  .matrix-table th.col-flex { width: 175px; background: #fffbeb; color: #92400e; }
+  .matrix-table td {
+    border: 1px solid var(--border);
+    vertical-align: top;
+    padding: 6px;
+    background: #fff;
+  }
+  .matrix-table td.cell-week {
+    background: var(--surface-alt);
+    padding: 8px 10px;
+  }
+  .matrix-table td.cell-flex { background: #fffdf5; }
+  .week-letter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--header);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  .iso-list { font-size: 10.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.35; }
+  .week-stat { font-size: 11.5px; font-weight: 700; color: var(--text); margin-top: 6px; }
+  .week-stat span { color: var(--text-muted); font-weight: 500; }
+
+  .m-chip {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    font-size: 11.5px;
+  }
+  .m-chip:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  .m-chip-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; opacity: 0.9; }
+  .m-chip-title { font-weight: 700; margin-top: 2px; line-height: 1.25; }
+  .m-chip-meta { font-size: 10px; opacity: 0.85; margin-top: 2px; display: flex; justify-content: space-between; gap: 4px; }
+
+  /* Időarányos heti rács (08:00 - 17:00) */
+  .untimed-strip {
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .timegrid-wrap { overflow-x: auto; }
+  .timegrid {
+    display: grid;
+    grid-template-columns: 58px repeat(5, minmax(170px, 1fr));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    min-width: 920px;
+  }
+  .tg-head {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 8px;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .tg-time-col {
+    border-right: 1px solid var(--border);
+    background: var(--surface-alt);
+    position: relative;
+    height: 540px; /* 9 óra * 60px = 1px/perc */
+  }
+  .tg-hour-label {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    text-align: right;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transform: translateY(-7px);
+  }
+  .tg-day-col {
+    position: relative;
+    height: 540px;
+    border-right: 1px solid var(--border);
+    background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 100% 60px;
+  }
+  .tg-day-col:last-child { border-right: none; }
+  .tg-event {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 11px;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    transition: z-index 0.1s, box-shadow 0.1s;
+  }
+  .tg-event:hover { z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.14); }
+  .tg-event-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tg-event-time { font-size: 10px; opacity: 0.85; }
+
+  /* Kompakt panelek (Negyedéves + Egyszeri) */
+  .compact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 10px;
+  }
+  .compact-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .compact-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+
+  /* 2027 Naptár */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: 78px repeat(7, minmax(110px, 1fr));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 860px;
+  }
+  .cal-head {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 7px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    color: #334155;
+  }
+  .cal-week-cell {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .cal-day-cell {
+    min-height: 92px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 5px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cal-day-cell.other-month { background: #f8fafc; opacity: 0.55; }
+  .cal-day-cell.weekend { background: #f8fafc; }
+  .cal-day-cell.holiday { background: #fff1f2; }
+  .cal-day-num {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 2px;
+  }
+  .cal-holiday-lbl {
+    font-size: 9.5px;
+    color: #be123c;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 85px;
+  }
+  .cal-ev {
+    font-size: 10.5px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .cal-ev.excluded {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #94a3b8 !important;
+    text-decoration: line-through;
+    border-style: dashed !important;
+  }
+  .cal-untimed-row {
+    grid-column: 1 / -1;
+    background: #fffbeb;
+    border-bottom: 1px solid var(--border);
+    padding: 5px 10px;
+    font-size: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Éves áttekintő */
+  .year-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .year-month-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .year-month-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+
+  /* Lista nézet */
+  .list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+  }
+  .list-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+
+  /* Statisztika & Diagramok */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--text); margin: 4px 0; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 290px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 820px) {
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+  .bar-track {
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-seg-mand { background: #0f172a; height: 100%; }
+  .bar-seg-opt { background: #38bdf8; height: 100%; }
+  .bar-seg-fill { background: #3b82f6; height: 100%; }
+
+  .stats-2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  /* Modálok */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-box.modal-sm { max-width: 440px; }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-alt);
+  }
+  .modal-head h2 { font-size: 15px; font-weight: 700; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .modal-close:hover { background: #e2e8f0; color: var(--text); }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-alt);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-field { display: flex; flex-direction: column; gap: 4px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label { font-size: 11.5px; font-weight: 700; color: #334155; }
+
+  .form-section {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .form-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* 3 állapotú résztvevő gombok */
+  .part-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  .part-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .part-btn.state-mandatory { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 600; }
+  .part-btn.state-optional { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; font-weight: 600; }
+  .part-tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.08); }
+  .part-btn.state-mandatory .part-tag { background: rgba(255,255,255,0.2); color: #fff; }
+
+  /* Toast értesítés */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--header);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Nyomtatás / PDF nézet */
+  #print-area { display: none; }
+  @media print {
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block !important; background: #fff; color: #000; padding: 0; }
+    #print-area table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 18px; }
+    #print-area th, #print-area td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; vertical-align: top; }
+    #print-area th { background: #f1f5f9; font-weight: 700; }
+    .print-group { page-break-inside: avoid; margin-bottom: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Prezentációs mód kilépő sáv -->
+<div class="pres-exit-bar">
+  <span>Prezentációs mód aktív (ESC a kilépéshez)</span>
+  <button class="btn btn-sm btn-primary" onclick="togglePresentationMode()">Kilépés</button>
+</div>
+
+<!-- Felső navigáció -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">2027</div>
+    <div>
+      <h1>Meeting Struktúra Tervező</h1>
+      <small>Marketing, Brand &amp; Sales éves ritmus</small>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" id="main-nav">
+    <button class="nav-btn active" data-view="planner" onclick="switchView('planner')">Tervező (A–D)</button>
+    <button class="nav-btn" data-view="calendar" onclick="switchView('calendar')">2027 Naptár</button>
+    <button class="nav-btn" data-view="list" onclick="switchView('list')">Lista &amp; Jegyzetek</button>
+    <button class="nav-btn" data-view="stats" onclick="switchView('stats')">Kimutatás &amp; Terhelés</button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="btn btn-primary" onclick="openMeetingModal()">+ Új meeting</button>
+    <button class="btn btn-dark" onclick="openPeopleModal()">Szereplők</button>
+    <button class="btn btn-dark" onclick="openExportModal()">Export / Adatok</button>
+    <button class="btn btn-dark" onclick="togglePresentationMode()">Prezentáció</button>
+  </div>
+</header>
+
+<!-- Szűrősáv -->
+<section class="filterbar" id="filter-bar"></section>
+
+<!-- Fő tartalom -->
+<main class="main-container" id="app-root"></main>
+
+<!-- ==========================================
+     MODAL 1: MEETING SZERKESZTŐ
+     ========================================== -->
+<div class="modal-backdrop" id="meeting-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="m-modal-title">Új meeting</h2>
+      <button class="modal-close" onclick="closeModal('meeting-modal')">&times;</button>
+    </div>
+    <form id="meeting-form" onsubmit="saveMeetingForm(event)" style="display:flex;flex-direction:column;overflow:hidden;flex:1;">
+      <div class="modal-body">
+        <input type="hidden" id="m-id">
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="m-title">Megnevezés *</label>
+            <input type="text" id="m-title" required placeholder="pl. Heti Marketing Csapat Státusz">
+          </div>
+          <div class="form-field">
+            <label for="m-category">Főkategória *</label>
+            <select id="m-category" onchange="updateSubcategorySelect()"></select>
+          </div>
+          <div class="form-field">
+            <label for="m-subcategory">Alkategória *</label>
+            <select id="m-subcategory"></select>
+          </div>
+          <div class="form-field">
+            <label for="m-status">Állapot</label>
+            <select id="m-status">
+              <option value="final">Végleges</option>
+              <option value="draft">Tervezet (visszaigazolásra vár)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="m-goal">Elsődleges cél</label>
+            <select id="m-goal"></select>
+          </div>
+        </div>
+
+        <!-- Rendszeresség és időzítés -->
+        <div class="form-section">
+          <div class="form-section-title">Rendszeresség és időpont</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="m-frequency">Rendszeresség *</label>
+              <select id="m-frequency" onchange="onFrequencyChange()">
+                <option value="weekly">Heti (minden A, B, C, D héten)</option>
+                <option value="biweekly">Kétheti (A+C vagy B+D)</option>
+                <option value="monthly">Havi / 4 hetente (1 kijelölt hét)</option>
+                <option value="quarterly">Negyedéves (fix hónapokhoz kötve)</option>
+                <option value="once">Egyszeri (konkrét 2027-es dátum)</option>
+              </select>
+            </div>
+            <div class="form-field" id="m-freq-extra"></div>
+          </div>
+
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="radio" name="m-timing" value="fixed" checked onchange="onTimingChange()"> Fix időpont
+            </label>
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="radio" name="m-timing" value="flexible" onchange="onTimingChange()"> Rugalmas (alternatív időpontra tehető)
+            </label>
+            <label id="m-hastime-wrap" style="font-size:12px;display:none;align-items:center;gap:5px;cursor:pointer;color:#92400e;font-weight:600;">
+              <input type="checkbox" id="m-hastime" checked onchange="onTimingChange()"> Van irányadó nap és óra
+            </label>
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="form-field" id="m-day-wrap">
+              <label for="m-day">Nap</label>
+              <select id="m-day">
+                <option value="1">Hétfő</option>
+                <option value="2">Kedd</option>
+                <option value="3">Szerda</option>
+                <option value="4">Csütörtök</option>
+                <option value="5">Péntek</option>
+              </select>
+            </div>
+            <div class="form-field" id="m-start-wrap">
+              <label for="m-start">Kezdés (08:00–17:00, 15p)</label>
+              <select id="m-start"></select>
+            </div>
+            <div class="form-field">
+              <label for="m-duration">Időtartam</label>
+              <select id="m-duration">
+                <option value="15">15 perc</option>
+                <option value="30">30 perc</option>
+                <option value="45">45 perc</option>
+                <option value="60" selected>60 perc (1 óra)</option>
+                <option value="75">75 perc</option>
+                <option value="90">90 perc (1,5 óra)</option>
+                <option value="120">120 perc (2 óra)</option>
+                <option value="150">150 perc (2,5 óra)</option>
+                <option value="180">180 perc (3 óra)</option>
+                <option value="240">240 perc (4 óra)</option>
+                <option value="480">480 perc (8 óra / egész nap)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="m-owner">Meeting gazdája (Owner) *</label>
+              <select id="m-owner" onchange="onOwnerChange()"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kihagyott dátumok (csak ismétlődőnél) -->
+        <div class="form-section" id="m-excluded-section" style="background:#fff1f2;border-color:#fecdd3;">
+          <div class="form-section-title" style="color:#9f1239;">
+            <span>Kihagyott / elmaradó dátumok (egyedi kivételek)</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="date" id="m-excl-input" min="2027-01-01" max="2027-12-31" value="2027-03-15">
+              <button type="button" class="btn btn-sm btn-danger" onclick="addExcludedDateInModal()">+ Hozzáad</button>
+            </div>
+          </div>
+          <div id="m-excl-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+
+        <!-- Belső résztvevők -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <span>Belső résztvevők (kattintás: Nincs &rarr; Kötelező &rarr; Opcionális)</span>
+            <div id="m-group-quick" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+          </div>
+          <div class="part-grid" id="m-participants-grid"></div>
+        </div>
+
+        <!-- Külső partnerek -->
+        <div class="form-section">
+          <div class="form-section-title">Külső partnerek / piacok (Leányvállalatok, Disztribútorok, Ügynökség)</div>
+          <div id="m-partners-grid" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <!-- Téma / Jegyzet -->
+        <div class="form-field full">
+          <label for="m-notes">Téma / Állandó napirend és jegyzetek</label>
+          <textarea id="m-notes" rows="3" placeholder="Napirendi pontok, célkitűzések, megjegyzések..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-m-delete" class="btn btn-danger-soft" style="display:none;" onclick="confirmDeleteCurrentMeeting()">Törlés</button>
+          <button type="button" id="btn-m-dup" class="btn btn-outline" style="display:none;" onclick="duplicateCurrentMeeting()">Duplikálás</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('meeting-modal')">Mégse</button>
+          <button type="submit" class="btn btn-primary">Mentés</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================
+     MODAL 2: SZEREPLŐK & PARTNEREK KEZELÉSE
+     ========================================== -->
+<div class="modal-backdrop" id="people-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Szereplők, Csoportok és Partnerek</h2>
+      <button class="modal-close" onclick="closeModal('people-modal')">&times;</button>
+    </div>
+    <div class="modal-body" id="people-modal-body"></div>
+    <div class="modal-foot">
+      <small style="color:var(--text-muted);">A Brand managerek átfedő tagsággal szerepelnek a Marketing csapatban is.</small>
+      <button class="btn btn-primary" onclick="closeModal('people-modal')">Kész</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     MODAL 3: EXPORT & ADATKEZELÉS
+     ========================================== -->
+<div class="modal-backdrop" id="export-modal">
+  <div class="modal-box modal-sm" style="max-width:520px;">
+    <div class="modal-head">
+      <h2>Exportálás és Adatkezelés</h2>
+      <button class="modal-close" onclick="closeModal('export-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Kipipálható önellenőrző export (2027)</div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="form-field">
+            <label for="exp-scope">Hatály</label>
+            <select id="exp-scope">
+              <option value="all">Teljes csapat (minden meeting)</option>
+              <option value="filtered">Csak a jelenleg szűrt nézet</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="exp-group">Bontás</label>
+            <select id="exp-group">
+              <option value="month">Havi bontás</option>
+              <option value="quarter">Negyedéves bontás</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="exportPrintablePDF()">Nyomtatható / PDF lista</button>
+          <button class="btn btn-outline" onclick="exportCSV()">Excel / CSV letöltés</button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Biztonsági mentés (JSON) és Minták</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-outline" onclick="exportJSON()">JSON mentés</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            JSON betöltés
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+          </label>
+          <button class="btn btn-danger-soft" onclick="confirmClearDemos()">Minták törlése</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <small style="color:var(--text-muted);">Minden módosítás automatikusan mentődik a böngészőben.</small>
+      <button class="btn btn-outline" onclick="closeModal('export-modal')">Bezárás</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     MODAL 4: ISMÉTLŐDŐ ALKALOM AKCIÓ (NAPTÁRBÓL)
+     ========================================== -->
+<div class="modal-backdrop" id="occ-modal">
+  <div class="modal-box modal-sm">
+    <div class="modal-head">
+      <h2 id="occ-title">Alkalom kezelése</h2>
+      <button class="modal-close" onclick="closeModal('occ-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="occ-desc" style="font-size:13px;color:var(--text-muted);"></p>
+      <div id="occ-actions" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     MODAL 5: EGYEDI MEGERŐSÍTŐ (confirm() helyett)
+     ========================================== -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-box modal-sm">
+    <div class="modal-head">
+      <h2 id="confirm-title">Megerősítés</h2>
+      <button class="modal-close" onclick="closeModal('confirm-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:13.5px;"></p>
+    </div>
+    <div class="modal-foot">
+      <span></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Mégse</button>
+        <button class="btn btn-danger" id="confirm-ok">Rendben</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast értesítés -->
+<div class="toast" id="toast"></div>
+
+<!-- Nyomtatási konténer -->
+<div id="print-area"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'meeting_planner_2027_v3';
+
+  // ==========================================
+  // 1. KONSTANSOK ÉS ALAPADATOK
+  // ==========================================
+  const GROUPS = {
+    mkt_lead:   { label: 'Marketing vezető', short: 'Mkt vezető' },
+    mkt_team:   { label: 'Marketing csapat', short: 'Mkt csapat' },
+    bm:         { label: 'Brand managerek', short: 'Brand managerek' },
+    comm_dir:   { label: 'Kereskedelmi igazgató', short: 'Ker. igazgató' },
+    sales_dom:  { label: 'Sales managerek (belföld)', short: 'Sales belföld' },
+    sales_exp:  { label: 'Sales managerek (export)', short: 'Sales export' }
+  };
+
+  const PARTNER_TYPES = {
+    subsidiary:  'Leányvállalatok',
+    distributor: 'Disztribútorok',
+    agency:      'Ügynökség'
+  };
+
+  const CATEGORIES = {
+    one_on_one: {
+      label: '1/1 meetingek',
+      short: '1/1',
+      subs: [
+        'Státusz meeting',
+        '1to1 megbeszélés (people management)',
+        'Peer-to-peer'
+      ]
+    },
+    mkt_internal: {
+      label: 'Belsős marketing csapat',
+      short: 'Belsős mkt',
+      subs: [
+        'Marketing csapat önmagában',
+        'Marketing csapat + Marketing vezető',
+        'Marketing csapat + Marketing vezető + Ker. igazgató'
+      ]
+    },
+    mkt_external: {
+      label: 'Külsős marketing csapat',
+      short: 'Külsős mkt',
+      subs: [
+        'Marketing csapat + Ügynökség'
+      ]
+    },
+    bm_meeting: {
+      label: 'Brand manager meetingek',
+      short: 'Brand manager',
+      subs: [
+        'Brand managerek + Marketing vezető',
+        'Brand managerek + Sales / Leányvállalat / Disztribútor',
+        'Brand managerek + Marketing vezető + Sales / Leányvállalat / Disztribútor'
+      ]
+    }
+  };
+
+  const GOALS = {
+    status:   'Státusz / Infómegosztás',
+    decision: 'Döntéshozatal',
+    people:   'People management',
+    strategy: 'Stratégia / Ötletelés'
+  };
+
+  const FREQ_LABELS = {
+    weekly:    'Heti',
+    biweekly:  'Kétheti',
+    monthly:   'Havi (4 hetente)',
+    quarterly: 'Negyedéves',
+    once:      'Egyszeri'
+  };
+
+  const QUARTER_PATTERNS = {
+    '1,4,7,10':  { label: 'Jan–Ápr–Júl–Okt', months: [0, 3, 6, 9] },
+    '2,5,8,11':  { label: 'Feb–Máj–Aug–Nov', months: [1, 4, 7, 10] },
+    '3,6,9,12':  { label: 'Már–Jún–Szept–Dec', months: [2, 5, 8, 11] }
+  };
+
+  const DAYS_HU = ['', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+  const MONTHS_HU = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
+  const CYCLES = ['A', 'B', 'C', 'D'];
+
+  // 2027-es magyar munkaszüneti napok
+  const HOLIDAYS_2027 = {
+    '2027-01-01': 'Újév',
+    '2027-03-15': 'Nemzeti ünnep',
+    '2027-03-26': 'Nagypéntek',
+    '2027-03-29': 'Húsvéthétfő',
+    '2027-05-01': 'A munka ünnepe',
+    '2027-05-17': 'Pünkösdhétfő',
+    '2027-08-20': 'Államalapítás',
+    '2027-10-23': '1956-os forradalom',
+    '2027-11-01': 'Mindenszentek',
+    '2027-12-25': 'Karácsony',
+    '2027-12-26': 'Karácsony'
+  };
+
+  // Átfedő tagsággal rendelkező alap személyek
+  const DEFAULT_PEOPLE = [
+    { id: 'p_erhard',   name: 'Szabados Erhard', groups: ['mkt_lead'] },
+    { id: 'p_agnes',    name: 'Tuboly Ágnes',    groups: ['mkt_team'] },
+    { id: 'p_petra',    name: 'Zick Petra',      groups: ['mkt_team'] },
+    { id: 'p_bianka',   name: 'Halla Bianka',    groups: ['mkt_team', 'bm'] },
+    { id: 'p_reka',     name: 'Homonnay Réka',   groups: ['mkt_team', 'bm'] },
+    { id: 'p_gabor',    name: 'Németh Gábor',    groups: ['mkt_team', 'bm'] },
+    { id: 'p_peter',    name: 'Mester Péter',    groups: ['comm_dir'] },
+    { id: 'p_arpad',    name: 'Márton Árpád',    groups: ['sales_dom'] },
+    { id: 'p_krisztian',name: 'Szabó Krisztián', groups: ['sales_dom'] },
+    { id: 'p_attila',   name: 'Takács Attila',   groups: ['sales_dom'] },
+    { id: 'p_emoke',    name: 'Romhányi Emőke',  groups: ['sales_exp'] },
+    { id: 'p_kornel',   name: 'Simon Kornél',    groups: ['sales_exp'] },
+    { id: 'p_tamas',    name: 'Torontáli Tamás', groups: ['sales_exp'] }
+  ];
+
+  const DEFAULT_PARTNERS = [
+    { id: 'pt_ro',   name: 'Románia',       type: 'subsidiary' },
+    { id: 'pt_pl',   name: 'Lengyelország', type: 'subsidiary' },
+    { id: 'pt_it',   name: 'Olaszország',   type: 'subsidiary' },
+    { id: 'pt_alka', name: 'Alka',          type: 'distributor' },
+    { id: 'pt_emco', name: 'Emco',          type: 'distributor' },
+    { id: 'pt_egy',  name: 'Egyéb',         type: 'distributor' },
+    { id: 'pt_ag',   name: 'Ügynökség',     type: 'agency' }
+  ];
+
+  // 5 életszerű rendszeres mintameeting + 1 egyszeri mérföldkő
+  const DEFAULT_MEETINGS = [
+    {
+      id: 'demo_1', isDemo: true,
+      title: 'Heti Marketing Csapat Státusz',
+      category: 'mkt_internal',
+      subcategory: 'Marketing csapat + Marketing vezető',
+      status: 'final', frequency: 'weekly', weeks: ['A','B','C','D'],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '', excludedDates: [],
+      timingType: 'fixed', hasTime: true, dayOfWeek: 1, startTime: '09:00', duration: 60,
+      ownerId: 'p_erhard',
+      mandatoryIds: ['p_erhard','p_agnes','p_petra','p_bianka','p_reka','p_gabor'],
+      optionalIds: [], partnerIds: [], goal: 'status',
+      notes: 'Heti prioritások, kampány-határidők és operatív elakadások áttekintése.'
+    },
+    {
+      id: 'demo_2', isDemo: true,
+      title: 'Brand Manager Szakmai Egyeztetés',
+      category: 'bm_meeting',
+      subcategory: 'Brand managerek + Marketing vezető',
+      status: 'final', frequency: 'biweekly', weeks: ['A','C'],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '', excludedDates: [],
+      timingType: 'fixed', hasTime: true, dayOfWeek: 3, startTime: '10:15', duration: 60,
+      ownerId: 'p_erhard',
+      mandatoryIds: ['p_erhard','p_bianka','p_reka','p_gabor'],
+      optionalIds: [], partnerIds: [], goal: 'decision',
+      notes: 'Márkastratégiai döntések, termékbevezetések és költségvetési jóváhagyások.'
+    },
+    {
+      id: 'demo_3', isDemo: true,
+      title: '1/1 People Management – Halla Bianka',
+      category: 'one_on_one',
+      subcategory: '1to1 megbeszélés (people management)',
+      status: 'final', frequency: 'biweekly', weeks: ['B','D'],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '', excludedDates: [],
+      timingType: 'flexible', hasTime: true, dayOfWeek: 4, startTime: '14:00', duration: 45,
+      ownerId: 'p_erhard',
+      mandatoryIds: ['p_erhard','p_bianka'],
+      optionalIds: [], partnerIds: [], goal: 'people',
+      notes: 'Kétirányú visszajelzés, fejlődési célok és aktuális terhelés.'
+    },
+    {
+      id: 'demo_4', isDemo: true,
+      title: 'Havi Marketing & Kereskedelmi Összehangolás',
+      category: 'mkt_internal',
+      subcategory: 'Marketing csapat + Marketing vezető + Ker. igazgató',
+      status: 'draft', frequency: 'monthly', weeks: ['A'],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '', excludedDates: [],
+      timingType: 'fixed', hasTime: true, dayOfWeek: 2, startTime: '13:00', duration: 90,
+      ownerId: 'p_erhard',
+      mandatoryIds: ['p_erhard','p_agnes','p_petra','p_bianka','p_reka','p_gabor','p_peter'],
+      optionalIds: ['p_arpad'], partnerIds: [], goal: 'strategy',
+      notes: 'Előző havi eredmények, promóciós naptár és következő havi fókuszok.'
+    },
+    {
+      id: 'demo_5', isDemo: true,
+      title: 'Negyedéves Export & Leányvállalati Review',
+      category: 'bm_meeting',
+      subcategory: 'Brand managerek + Marketing vezető + Sales / Leányvállalat / Disztribútor',
+      status: 'draft', frequency: 'quarterly', weeks: [],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '', excludedDates: [],
+      timingType: 'flexible', hasTime: false, dayOfWeek: 3, startTime: '10:00', duration: 120,
+      ownerId: 'p_gabor',
+      mandatoryIds: ['p_gabor','p_erhard','p_emoke'],
+      optionalIds: ['p_peter','p_kornel'],
+      partnerIds: ['pt_ro','pt_pl','pt_it'], goal: 'strategy',
+      notes: 'Románia, Lengyelország és Olaszország negyedéves értékelése és akcióterve.'
+    },
+    {
+      id: 'demo_6', isDemo: true,
+      title: '2027-es Éves Marketing & Sales Kick-off',
+      category: 'mkt_internal',
+      subcategory: 'Marketing csapat + Marketing vezető + Ker. igazgató',
+      status: 'final', frequency: 'once', weeks: [],
+      quarterPattern: '3,6,9,12', quarterNth: 2, singleDate: '2027-01-14', excludedDates: [],
+      timingType: 'fixed', hasTime: true, dayOfWeek: 4, startTime: '09:00', duration: 240,
+      ownerId: 'p_erhard',
+      mandatoryIds: ['p_erhard','p_agnes','p_petra','p_bianka','p_reka','p_gabor','p_peter','p_arpad','p_emoke'],
+      optionalIds: ['p_krisztian','p_attila','p_kornel','p_tamas'],
+      partnerIds: [], goal: 'strategy',
+      notes: 'Évindító stratégiai workshop: 2027-es éves célok és kiemelt mérföldkövek.'
+    }
+  ];
+
+  // ==========================================
+  // 2. ALKALMAZÁS ÁLLAPOT
+  // ==========================================
+  let state = {
+    view: 'planner',         // planner | calendar | list | stats
+    plannerSub: 'MATRIX',    // MATRIX | ALL | A | B | C | D
+    calMode: 'month',        // month | year
+    calMonth: 0,             // 0..11
+    showExcluded: false,
+    startWeekOffset: 0,      // 0=A, 1=B, 2=C, 3=D
+    presentation: false,
+    filters: {
+      personId: 'ALL',
+      groupId: 'ALL',
+      partnerId: 'ALL',
+      category: 'ALL',
+      status: 'ALL',
+      search: ''
+    },
+    people: [],
+    partners: [],
+    meetings: []
+  };
+
+  let modalAttendance = {};
+  let modalExcluded = [];
+  let activeOcc = null;
+
+  // ==========================================
+  // 3. TÁROLÁS (TRY-CATCH VÉDELEMMEL)
+  // ==========================================
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.people) && Array.isArray(parsed.meetings)) {
+          state.people = parsed.people;
+          state.partners = Array.isArray(parsed.partners) ? parsed.partners : clone(DEFAULT_PARTNERS);
+          state.meetings = parsed.meetings;
+          state.startWeekOffset = Number(parsed.startWeekOffset) || 0;
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('localStorage olvasási hiba, alapadatok betöltése:', err);
+    }
+    state.people = clone(DEFAULT_PEOPLE);
+    state.partners = clone(DEFAULT_PARTNERS);
+    state.meetings = clone(DEFAULT_MEETINGS);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        people: state.people,
+        partners: state.partners,
+        meetings: state.meetings,
+        startWeekOffset: state.startWeekOffset
+      }));
+    } catch (err) {
+      console.warn('localStorage mentési hiba:', err);
+    }
+  }
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function getPerson(id) { return state.people.find(p => p.id === id); }
+  function getPartner(id) { return state.partners.find(p => p.id === id); }
+
+  function timeToMin(t) {
+    if (!t) return 540;
+    const [h, m] = t.split(':').map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+  function minToTime(m) {
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+  function endTimeStr(start, dur) { return minToTime(timeToMin(start) + Number(dur || 60)); }
+  function fmtDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  // ISO 8601 hét számítás 2027-re (2027. jan. 4. = 1. hét hétfő)
+  function getISOWeekInfo(dateObj) {
+    const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const isoWeek = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    const isoYear = d.getUTCFullYear();
+    let cycle = 'D';
+    if (isoYear === 2027) {
+      cycle = CYCLES[(isoWeek - 1 + state.startWeekOffset) % 4];
+    } else if (isoYear === 2026) {
+      cycle = CYCLES[(3 + state.startWeekOffset) % 4];
+    }
+    return { isoYear, isoWeek, cycle };
+  }
+
+  function getISOWeeksForCycle(letter) {
+    const list = [];
+    for (let w = 1; w <= 52; w++) {
+      if (CYCLES[(w - 1 + state.startWeekOffset) % 4] === letter) list.push(w);
+    }
+    return list;
+  }
+
+  function getNthWeekdayOfMonth(year, monthIdx, weekday1to5, nth) {
+    const first = new Date(year, monthIdx, 1);
+    const firstDow = first.getDay() || 7; // 1..7
+    let diff = weekday1to5 - firstDow;
+    if (diff < 0) diff += 7;
+    const day = 1 + diff + (nth - 1) * 7;
+    const res = new Date(year, monthIdx, day);
+    if (res.getMonth() !== monthIdx) {
+      return new Date(year, monthIdx, day - 7);
+    }
+    return res;
+  }
+
+  // ==========================================
+  // 4. SZŰRÉS, ÜTKÖZÉSVIZSGÁLAT ÉS 2027 GENERÁLÁS
+  // ==========================================
+  function getFilteredMeetings() {
+    const f = state.filters;
+    return state.meetings.filter(m => {
+      if (f.category !== 'ALL' && m.category !== f.category) return false;
+      if (f.status !== 'ALL' && m.status !== f.status) return false;
+      if (f.personId !== 'ALL') {
+        const inM = (m.mandatoryIds || []).includes(f.personId) || (m.optionalIds || []).includes(f.personId);
+        if (!inM) return false;
+      }
+      if (f.groupId !== 'ALL') {
+        const groupMembers = state.people.filter(p => (p.groups || []).includes(f.groupId)).map(p => p.id);
+        const allIds = [...(m.mandatoryIds || []), ...(m.optionalIds || [])];
+        if (!allIds.some(id => groupMembers.includes(id))) return false;
+      }
+      if (f.partnerId !== 'ALL') {
+        if (!(m.partnerIds || []).includes(f.partnerId)) return false;
+      }
+      if (f.search.trim()) {
+        const q = f.search.trim().toLowerCase();
+        const ownerName = (getPerson(m.ownerId)?.name || '').toLowerCase();
+        const hay = `${m.title} ${m.subcategory} ${m.notes} ${ownerName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  // Személyi ütközés két rendszeres, időponttal rendelkező meeting között
+  function checkConflictPair(m1, m2) {
+    if (m1.id === m2.id) return null;
+    if (m1.frequency === 'quarterly' || m2.frequency === 'quarterly' || m1.frequency === 'once' || m2.frequency === 'once') return null;
+    if (!m1.hasTime || !m2.hasTime) return null;
+    if (Number(m1.dayOfWeek) !== Number(m2.dayOfWeek)) return null;
+
+    const commonWeeks = (m1.weeks || []).filter(w => (m2.weeks || []).includes(w));
+    if (commonWeeks.length === 0) return null;
+
+    const s1 = timeToMin(m1.startTime), e1 = s1 + Number(m1.duration);
+    const s2 = timeToMin(m2.startTime), e2 = s2 + Number(m2.duration);
+    if (!(s1 < e2 && s2 < e1)) return null;
+
+    const mand1 = m1.mandatoryIds || [], mand2 = m2.mandatoryIds || [];
+    const all1 = [...new Set([...mand1, ...(m1.optionalIds || [])])];
+    const all2 = [...new Set([...mand2, ...(m2.optionalIds || [])])];
+    const commonAll = all1.filter(id => all2.includes(id));
+    if (commonAll.length === 0) return null;
+
+    const commonMand = mand1.filter(id => mand2.includes(id));
+    const bothFixed = m1.timingType === 'fixed' && m2.timingType === 'fixed';
+    const severity = (bothFixed && commonMand.length > 0) ? 'hard' : 'soft';
+    const names = (severity === 'hard' ? commonMand : commonAll).map(id => getPerson(id)?.name || id);
+    return { severity, names };
+  }
+
+  function analyzeConflicts(list) {
+    const map = {};
+    let hardPairs = 0, softPairs = 0;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const c = checkConflictPair(list[i], list[j]);
+        if (!c) continue;
+        if (c.severity === 'hard') hardPairs++; else softPairs++;
+        [list[i].id, list[j].id].forEach(id => {
+          if (!map[id]) map[id] = { severity: c.severity, names: new Set() };
+          if (c.severity === 'hard') map[id].severity = 'hard';
+          c.names.forEach(n => map[id].names.add(n));
+        });
+      }
+    }
+    return { map, hardPairs, softPairs };
+  }
+
+  // 2027-es előfordulások generálása
+  function generate2027Occurrences(meetingsList, includeExcluded = false) {
+    const occs = [];
+
+    // 1. Heti / kétheti / havi (4 hetente)
+    for (let w = 1; w <= 52; w++) {
+      const monday = new Date(2027, 0, 4 + (w - 1) * 7);
+      const { cycle } = getISOWeekInfo(monday);
+      meetingsList.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once').forEach(m => {
+        if (!(m.weeks || []).includes(cycle)) return;
+        const dObj = m.hasTime ? new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + (Number(m.dayOfWeek) - 1)) : new Date(monday);
+        if (dObj.getFullYear() !== 2027) return;
+        const dk = fmtDateKey(dObj);
+        const isExcluded = (m.excludedDates || []).includes(dk);
+        if (isExcluded && !includeExcluded) return;
+        occs.push({
+          date: dObj, dateKey: dk, month: dObj.getMonth(), quarter: Math.floor(dObj.getMonth() / 3) + 1,
+          isoWeek: w, cycle, untimed: !m.hasTime, isOnce: false, isExcluded,
+          holiday: m.hasTime ? (HOLIDAYS_2027[dk] || null) : null, meeting: m
+        });
+      });
+    }
+
+    // 2. Negyedéves
+    meetingsList.filter(m => m.frequency === 'quarterly').forEach(m => {
+      const pat = QUARTER_PATTERNS[m.quarterPattern] || QUARTER_PATTERNS['3,6,9,12'];
+      pat.months.forEach(mo => {
+        const dObj = getNthWeekdayOfMonth(2027, mo, Number(m.dayOfWeek || 3), Number(m.quarterNth || 2));
+        const { isoWeek, cycle } = getISOWeekInfo(dObj);
+        const dk = fmtDateKey(dObj);
+        const isExcluded = (m.excludedDates || []).includes(dk);
+        if (isExcluded && !includeExcluded) return;
+        occs.push({
+          date: dObj, dateKey: dk, month: mo, quarter: Math.floor(mo / 3) + 1,
+          isoWeek, cycle, untimed: !m.hasTime, isOnce: false, isExcluded,
+          holiday: m.hasTime ? (HOLIDAYS_2027[dk] || null) : null, meeting: m
+        });
+      });
+    });
+
+    // 3. Egyszeri
+    meetingsList.filter(m => m.frequency === 'once' && m.singleDate).forEach(m => {
+      const parts = m.singleDate.split('-').map(Number);
+      if (parts.length !== 3 || parts[0] !== 2027) return;
+      const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+      const { isoWeek, cycle } = getISOWeekInfo(dObj);
+      const dk = fmtDateKey(dObj);
+      occs.push({
+        date: dObj, dateKey: dk, month: dObj.getMonth(), quarter: Math.floor(dObj.getMonth() / 3) + 1,
+        isoWeek, cycle, untimed: !m.hasTime, isOnce: true, isExcluded: false,
+        holiday: HOLIDAYS_2027[dk] || null, meeting: m
+      });
+    });
+
+    occs.sort((a, b) => {
+      if (a.dateKey !== b.dateKey) return a.dateKey.localeCompare(b.dateKey);
+      if (a.untimed !== b.untimed) return a.untimed ? -1 : 1;
+      return timeToMin(a.meeting.startTime) - timeToMin(b.meeting.startTime);
+    });
+    return occs;
+  }
+
+  // ==========================================
+  // 5. FŐ RENDERELŐK
+  // ==========================================
+  function renderApp() {
+    document.querySelectorAll('#main-nav .nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === state.view);
+    });
+    renderFilterBar();
+    const root = document.getElementById('app-root');
+    if (state.view === 'planner') root.innerHTML = renderPlannerView();
+    else if (state.view === 'calendar') root.innerHTML = renderCalendarView();
+    else if (state.view === 'list') root.innerHTML = renderListView();
+    else if (state.view === 'stats') root.innerHTML = renderStatsView();
+  }
+
+  function renderFilterBar() {
+    const f = state.filters;
+    const hasFilter = f.personId !== 'ALL' || f.groupId !== 'ALL' || f.partnerId !== 'ALL' || f.category !== 'ALL' || f.status !== 'ALL' || f.search;
+    document.getElementById('filter-bar').innerHTML = `
+      <div class="filter-group">
+        <label>Személy:</label>
+        <select onchange="window._setFilter('personId', this.value)">
+          <option value="ALL">Mindenki</option>
+          ${state.people.map(p => `<option value="${p.id}" ${f.personId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Csoport:</label>
+        <select onchange="window._setFilter('groupId', this.value)">
+          <option value="ALL">Minden csoport</option>
+          ${Object.entries(GROUPS).map(([k,v]) => `<option value="${k}" ${f.groupId===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Partner:</label>
+        <select onchange="window._setFilter('partnerId', this.value)">
+          <option value="ALL">Minden partner</option>
+          ${state.partners.map(p => `<option value="${p.id}" ${f.partnerId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Kategória:</label>
+        <select onchange="window._setFilter('category', this.value)">
+          <option value="ALL">Minden kategória</option>
+          ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${f.category===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Állapot:</label>
+        <select onchange="window._setFilter('status', this.value)">
+          <option value="ALL">Mind</option>
+          <option value="final" ${f.status==='final'?'selected':''}>Végleges</option>
+          <option value="draft" ${f.status==='draft'?'selected':''}>Tervezet</option>
+        </select>
+      </div>
+      ${hasFilter ? `<button class="btn btn-sm btn-outline" onclick="window._resetFilters()">Szűrők törlése</button>` : ''}
+    `;
+  }
+
+  // --- A) TERVEZŐ NÉZET ---
+  function renderPlannerView() {
+    const filtered = getFilteredMeetings();
+    const regular = filtered.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once');
+    const quarterly = filtered.filter(m => m.frequency === 'quarterly');
+    const onceList = filtered.filter(m => m.frequency === 'once').sort((a,b) => (a.singleDate||'').localeCompare(b.singleDate||''));
+
+    const sub = state.plannerSub;
+    const { map: confMap, hardPairs, softPairs } = analyzeConflicts(regular);
+
+    let mainBody = '';
+    if (sub === 'MATRIX') {
+      mainBody = renderMatrix4Weeks(regular, confMap);
+    } else {
+      mainBody = renderTimeGrid(regular, sub, confMap);
+    }
+
+    const isoInfo = CYCLES.includes(sub)
+      ? `<span class="card-sub">2027-es ISO naptári hetek (${sub} hét): <strong>${getISOWeeksForCycle(sub).join('., ')}. hét</strong></span>`
+      : `<span class="card-sub">2027. 1. ISO hét = jan. 4. (${CYCLES[state.startWeekOffset]} hét)</span>`;
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="subnav">
+              <button class="subnav-btn ${sub==='MATRIX'?'active':''}" onclick="window._setPlannerSub('MATRIX')">4 hetes mátrix (A–D)</button>
+              <button class="subnav-btn ${sub==='ALL'?'active':''}" onclick="window._setPlannerSub('ALL')">Összesített (A–D)</button>
+              ${CYCLES.map(w => `<button class="subnav-btn ${sub===w?'active':''}" onclick="window._setPlannerSub('${w}')">${w} hét</button>`).join('')}
+            </div>
+            ${isoInfo}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${hardPairs > 0 ? `<span class="badge badge-hard">! ${hardPairs} kemény ütközés</span>` : `<span class="badge badge-final">0 kemény ütközés</span>`}
+            ${softPairs > 0 ? `<span class="badge badge-soft">${softPairs} figyelmeztetés</span>` : ''}
+          </div>
+        </div>
+        ${mainBody}
+      </div>
+
+      <!-- Negyedéves panel -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Negyedéves meetingek (fix hónapokhoz kötve)</span>
+          <span class="card-sub">${quarterly.length} db</span>
+        </div>
+        ${quarterly.length === 0 ? `<p class="card-sub">Nincs rögzített negyedéves meeting a jelenlegi szűrésben.</p>` : `
+          <div class="compact-grid">
+            ${quarterly.map(m => {
+              const pat = QUARTER_PATTERNS[m.quarterPattern]?.label || '';
+              return `
+                <div class="compact-card cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''}" onclick="openMeetingModal('${m.id}')">
+                  <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+                    <strong style="font-size:12.5px;">${esc(m.title)}</strong>
+                    <span class="badge ${m.status==='final'?'badge-final':'badge-draft'}">${m.status==='final'?'Végleges':'Tervezet'}</span>
+                  </div>
+                  <div style="font-size:11.5px;margin-top:4px;">${pat} · ${m.hasTime ? `${m.quarterNth}. ${DAYS_HU[m.dayOfWeek]}, ${m.startTime} (${m.duration}p)` : `Időpont egyeztetés alatt (${m.duration}p)`}</div>
+                  <div style="font-size:11px;opacity:0.85;margin-top:4px;">Owner: ${esc(getPerson(m.ownerId)?.name || '–')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+
+      <!-- Egyszeri mérföldkövek panel -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Egyszeri 2027-es alkalmak (mérföldkövek)</span>
+          <span class="card-sub">${onceList.length} db</span>
+        </div>
+        ${onceList.length === 0 ? `<p class="card-sub">Nincs rögzített egyszeri alkalom a jelenlegi szűrésben.</p>` : `
+          <div class="compact-grid">
+            ${onceList.map(m => `
+              <div class="compact-card cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''}" onclick="openMeetingModal('${m.id}')">
+                <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+                  <strong style="font-size:12.5px;">${esc(m.title)}</strong>
+                  <span class="badge badge-once">Egyszeri</span>
+                </div>
+                <div style="font-size:11.5px;margin-top:4px;">${m.singleDate} · ${m.hasTime ? `${m.startTime}–${endTimeStr(m.startTime, m.duration)} (${m.duration}p)` : `Időpont egyeztetés alatt (${m.duration}p)`}</div>
+                <div style="font-size:11px;opacity:0.85;margin-top:4px;">Owner: ${esc(getPerson(m.ownerId)?.name || '–')}</div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderMatrix4Weeks(regular, confMap) {
+    const pid = state.filters.personId;
+    const rows = CYCLES.map(w => {
+      const wMeetings = regular.filter(m => (m.weeks || []).includes(w));
+      let totalMin = 0, optMin = 0;
+      wMeetings.forEach(m => {
+        const d = Number(m.duration || 0);
+        if (pid !== 'ALL' && !(m.mandatoryIds || []).includes(pid) && (m.optionalIds || []).includes(pid)) {
+          optMin += d;
+        } else {
+          totalMin += d;
+        }
+      });
+      const isoWeeks = getISOWeeksForCycle(w);
+
+      const dayCells = [1,2,3,4,5].map(day => {
+        const cellM = wMeetings
+          .filter(m => m.hasTime && Number(m.dayOfWeek) === day)
+          .sort((a,b) => timeToMin(a.startTime) - timeToMin(b.startTime));
+        return `<td>${cellM.map(m => renderMatrixChip(m, confMap[m.id])).join('')}</td>`;
+      }).join('');
+
+      const flexCellM = wMeetings.filter(m => !m.hasTime);
+      const flexCell = `<td class="cell-flex">${flexCellM.map(m => renderMatrixChip(m, confMap[m.id], true)).join('')}</td>`;
+
+      return `
+        <tr>
+          <td class="cell-week">
+            <div style="display:flex;align-items:center;">
+              <span class="week-letter-badge">${w}</span>
+              <strong>${w} hét</strong>
+            </div>
+            <div class="iso-list">ISO: ${isoWeeks.slice(0,6).join(', ')}... (${isoWeeks.length} hét)</div>
+            <div class="week-stat">
+              ${wMeetings.length} db · ${(totalMin/60).toFixed(1)} ó
+              ${optMin > 0 ? `<br><span>+${(optMin/60).toFixed(1)} ó opc.</span>` : ''}
+            </div>
+          </td>
+          ${dayCells}
+          ${flexCell}
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="col-week">Ciklus / ISO hetek</th>
+              <th>Hétfő</th><th>Kedd</th><th>Szerda</th><th>Csütörtök</th><th>Péntek</th>
+              <th class="col-flex">Rugalmas / egyezt.</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderMatrixChip(m, conf, isUntimed = false) {
+    const confCls = conf ? (conf.severity === 'hard' ? 'conflict-hard' : 'conflict-soft') : '';
+    const confTip = conf ? `Ütközés (${conf.severity==='hard'?'kemény':'figy.'}): ${Array.from(conf.names).join(', ')}` : m.title;
+    return `
+      <div class="m-chip cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''} ${confCls}" onclick="openMeetingModal('${m.id}')" title="${esc(confTip)}">
+        <div class="m-chip-top">
+          <span>${isUntimed ? `${m.duration}p` : `${m.startTime}–${endTimeStr(m.startTime, m.duration)}`}</span>
+          <span>${m.status==='draft'?'Terv. ':''}${m.timingType==='flexible'?'Rug.':''}</span>
+        </div>
+        <div class="m-chip-title">${esc(m.title)}</div>
+        ${conf ? `<div style="font-size:9.5px;font-weight:700;color:${conf.severity==='hard'?'#b91c1c':'#b45309'};margin-top:2px;">! ${esc(Array.from(conf.names).join(', '))}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderTimeGrid(regular, sub, confMap) {
+    const visible = sub === 'ALL' ? regular : regular.filter(m => (m.weeks || []).includes(sub));
+    const untimed = visible.filter(m => !m.hasTime);
+    const timed = visible.filter(m => m.hasTime);
+
+    const untimedHtml = untimed.length > 0 ? `
+      <div class="untimed-strip">
+        <strong style="font-size:12px;color:#92400e;">Időpontra váró / Rugalmas (${untimed.length} db):</strong>
+        ${untimed.map(m => `
+          <span class="m-chip cat-${m.category} is-flexible" style="margin:0;display:inline-block;" onclick="openMeetingModal('${m.id}')">
+            <strong>${esc(m.title)}</strong> (${(m.weeks||[]).join('+')}, ${m.duration}p)
+          </span>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const hoursHtml = Array.from({length: 10}, (_, i) => {
+      const h = 8 + i;
+      return `<div class="tg-hour-label" style="top:${i*60}px;">${String(h).padStart(2,'0')}:00</div>`;
+    }).join('');
+
+    const dayCols = [1,2,3,4,5].map(day => {
+      const dayEvents = timed.filter(m => Number(m.dayOfWeek) === day).sort((a,b) => timeToMin(a.startTime) - timeToMin(b.startTime));
+      // Egyszerű oszlop-szétosztás átfedésnél
+      const cols = [];
+      const placed = dayEvents.map(m => {
+        const start = Math.max(480, timeToMin(m.startTime));
+        const end = Math.min(1020, start + Number(m.duration));
+        let colIdx = cols.findIndex(cEnd => cEnd <= start);
+        if (colIdx === -1) { colIdx = cols.length; cols.push(end); }
+        else cols[colIdx] = end;
+        return { m, start, end, colIdx };
+      });
+      const totalCols = Math.max(cols.length, 1);
+
+      const evHtml = placed.map(({ m, start, end, colIdx }) => {
+        const top = start - 480;
+        const height = Math.max(22, end - start);
+        const width = 100 / totalCols;
+        const left = colIdx * width;
+        const conf = confMap[m.id];
+        const confCls = conf ? (conf.severity === 'hard' ? 'conflict-hard' : 'conflict-soft') : '';
+        return `
+          <div class="tg-event cat-${m.category} ${m.timingType==='flexible'?'is-flexible':''} ${m.status==='draft'?'is-draft':''} ${confCls}"
+               style="top:${top}px;height:${height}px;left:calc(${left}% + 2px);width:calc(${width}% - 4px);"
+               onclick="openMeetingModal('${m.id}')"
+               title="${esc(m.title)} (${m.startTime}–${endTimeStr(m.startTime, m.duration)})">
+            <div class="tg-event-time">${m.startTime} · ${(m.weeks||[]).join('+')}${m.timingType==='flexible'?' · Rug.':''}</div>
+            <div class="tg-event-title">${esc(m.title)}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="tg-day-col">${evHtml}</div>`;
+    }).join('');
+
+    return `
+      ${untimedHtml}
+      <div class="timegrid-wrap">
+        <div class="timegrid">
+          <div class="tg-head">Idő</div>
+          <div class="tg-head">Hétfő</div>
+          <div class="tg-head">Kedd</div>
+          <div class="tg-head">Szerda</div>
+          <div class="tg-head">Csütörtök</div>
+          <div class="tg-head">Péntek</div>
+          <div class="tg-time-col">${hoursHtml}</div>
+          ${dayCols}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- B) 2027 NAPTÁR ---
+  function renderCalendarView() {
+    const filtered = getFilteredMeetings();
+    const occs = generate2027Occurrences(filtered, state.showExcluded);
+
+    const controls = `
+      <div class="card">
+        <div class="card-header" style="margin-bottom:0;">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="subnav">
+              <button class="subnav-btn ${state.calMode==='month'?'active':''}" onclick="window._setCalMode('month')">Havi nézet</button>
+              <button class="subnav-btn ${state.calMode==='year'?'active':''}" onclick="window._setCalMode('year')">Éves áttekintő (2027)</button>
+            </div>
+            <div class="filter-group">
+              <label>2027. 1. hét (jan. 4.) =</label>
+              <select onchange="window._setStartOffset(this.value)">
+                ${CYCLES.map((c,i) => `<option value="${i}" ${state.startWeekOffset===i?'selected':''}>${c} hét</option>`).join('')}
+              </select>
+            </div>
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" ${state.showExcluded?'checked':''} onchange="window._toggleShowExcluded(this.checked)">
+              Elmaradó (törölt) alkalmak mutatása
+            </label>
+          </div>
+          ${state.calMode === 'month' ? `
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-sm btn-outline" onclick="window._stepMonth(-1)">&larr;</button>
+              <strong style="min-width:110px;text-align:center;">2027. ${MONTHS_HU[state.calMonth]}</strong>
+              <button class="btn btn-sm btn-outline" onclick="window._stepMonth(1)">&rarr;</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+
+    if (state.calMode === 'year') {
+      const monthsHtml = MONTHS_HU.map((name, idx) => {
+        const mOccs = occs.filter(o => o.month === idx && !o.isExcluded);
+        const holCount = mOccs.filter(o => o.holiday).length;
+        const hrs = mOccs.reduce((s, o) => s + Number(o.meeting.duration)/60, 0);
+        return `
+          <div class="year-month-card" onclick="window._openMonth(${idx})">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>2027. ${name}</strong>
+              <span class="badge badge-draft">${mOccs.length} alk.</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Összesen: <strong>${hrs.toFixed(1)} óra</strong></div>
+            ${holCount > 0 ? `<div style="font-size:11px;color:#be123c;font-weight:700;margin-top:4px;">! ${holCount} alkalom ünnepnapra esik</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      return `${controls}<div class="year-grid">${monthsHtml}</div>`;
+    }
+
+    // Havi rács
+    const year = 2027, mo = state.calMonth;
+    const first = new Date(year, mo, 1);
+    const startDow = first.getDay() || 7;
+    const cursor = new Date(year, mo, 1 - (startDow - 1));
+    let rowsHtml = '';
+
+    for (let r = 0; r < 6; r++) {
+      if (r > 0 && cursor.getMonth() !== mo && cursor.getFullYear() >= 2027 && cursor > first) break;
+      const weekMonday = new Date(cursor);
+      const { isoYear, isoWeek, cycle } = getISOWeekInfo(weekMonday);
+      const weekUntimed = occs.filter(o => o.untimed && o.isoWeek === isoWeek && o.date.getFullYear() === 2027);
+
+      rowsHtml += `
+        <div class="cal-week-cell">
+          <span>${isoWeek}. hét</span>
+          ${isoYear === 2027 ? `<span class="week-letter-badge" style="margin:0;width:22px;height:22px;font-size:11px;">${cycle}</span>` : `<small style="color:var(--text-muted);">2026</small>`}
+        </div>
+      `;
+
+      for (let d = 0; d < 7; d++) {
+        const cellDate = new Date(cursor);
+        const dk = fmtDateKey(cellDate);
+        const inMonth = cellDate.getMonth() === mo && cellDate.getFullYear() === 2027;
+        const isWknd = d >= 5;
+        const hol = HOLIDAYS_2027[dk];
+        const dayOccs = occs.filter(o => !o.untimed && o.dateKey === dk);
+
+        rowsHtml += `
+          <div class="cal-day-cell ${!inMonth?'other-month':''} ${isWknd?'weekend':''} ${hol?'holiday':''}">
+            <div class="cal-day-num">
+              <span>${cellDate.getDate()}.</span>
+              ${hol ? `<span class="cal-holiday-lbl" title="${esc(hol)}">${esc(hol)}</span>` : ''}
+            </div>
+            ${dayOccs.map(o => {
+              const m = o.meeting;
+              const onclick = o.isOnce
+                ? `openMeetingModal('${m.id}')`
+                : `openOccModal('${m.id}','${o.dateKey}',${o.isExcluded})`;
+              return `
+                <div class="cal-ev cat-${m.category} ${o.isExcluded?'excluded':''} ${m.timingType==='flexible'?'is-flexible':''}"
+                     onclick="${onclick}" title="${esc(m.title)}${hol ? ' (Ünnepnap: '+hol+')' : ''}">
+                  ${hol && !o.isExcluded ? '! ' : ''}${o.isOnce ? '[1×] ' : ''}${m.startTime} ${esc(m.title)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      if (weekUntimed.length > 0) {
+        rowsHtml += `
+          <div class="cal-untimed-row">
+            <strong style="color:#92400e;">${isoWeek}. hét (${cycle}) – időpont egyeztetés alatt:</strong>
+            ${weekUntimed.map(o => {
+              const onclick = o.isOnce ? `openMeetingModal('${o.meeting.id}')` : `openOccModal('${o.meeting.id}','${o.dateKey}',${o.isExcluded})`;
+              return `<span class="cal-ev cat-${o.meeting.category} is-flexible ${o.isExcluded?'excluded':''}" onclick="${onclick}">${esc(o.meeting.title)} (${o.meeting.duration}p)</span>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    return `
+      ${controls}
+      <div class="card" style="padding:0;overflow-x:auto;">
+        <div class="cal-grid">
+          <div class="cal-head">Hét / Ciklus</div>
+          <div class="cal-head">Hétfő</div><div class="cal-head">Kedd</div><div class="cal-head">Szerda</div>
+          <div class="cal-head">Csütörtök</div><div class="cal-head">Péntek</div><div class="cal-head">Szombat</div><div class="cal-head">Vasárnap</div>
+          ${rowsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- C) LISTA & JEGYZETEK ---
+  function renderListView() {
+    const filtered = getFilteredMeetings();
+    return `
+      <div class="card">
+        <div class="card-header" style="margin-bottom:0;">
+          <input type="text" style="width:100%;max-width:380px;" placeholder="Keresés megnevezés, alkategória, gazda vagy jegyzet szerint..." value="${esc(state.filters.search)}" oninput="window._setFilter('search', this.value)">
+          <span class="card-sub">${filtered.length} találat</span>
+        </div>
+      </div>
+      <div class="list-grid">
+        ${filtered.map(m => {
+          const cat = CATEGORIES[m.category] || CATEGORIES.one_on_one;
+          let sched = '';
+          if (m.frequency === 'once') sched = `Egyszeri · ${m.singleDate} · ${m.hasTime ? m.startTime : 'Rugalmas'}`;
+          else if (m.frequency === 'quarterly') sched = `${QUARTER_PATTERNS[m.quarterPattern]?.label || ''} · ${m.hasTime ? `${m.quarterNth}. ${DAYS_HU[m.dayOfWeek]}, ${m.startTime}` : 'Rugalmas'}`;
+          else sched = `${FREQ_LABELS[m.frequency]} (${(m.weeks||[]).join('+')}) · ${m.hasTime ? `${DAYS_HU[m.dayOfWeek]} ${m.startTime}` : 'Rugalmas'}`;
+          const excl = (m.excludedDates || []).length;
+
+          return `
+            <div class="list-card cat-${m.category}" style="background:#fff;">
+              <div>
+                <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="badge badge-draft">${cat.short}</span>
+                  <div style="display:flex;gap:4px;">
+                    ${m.frequency==='once'?'<span class="badge badge-once">Egyszeri</span>':''}
+                    ${m.timingType==='flexible'?'<span class="badge badge-flex">Rugalmas</span>':''}
+                    ${excl>0?`<span class="badge badge-hard">${excl} kivétel</span>`:''}
+                    <span class="badge ${m.status==='final'?'badge-final':'badge-draft'}">${m.status==='final'?'Végleges':'Tervezet'}</span>
+                  </div>
+                </div>
+                <strong style="font-size:14px;display:block;color:var(--text);">${esc(m.title)}</strong>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(m.subcategory)}</div>
+                <div style="font-size:12px;font-weight:600;color:var(--text);margin-top:8px;">${sched} (${m.duration} perc)</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                  Owner: <strong>${esc(getPerson(m.ownerId)?.name || '–')}</strong> · Cél: ${GOALS[m.goal] || '–'}
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                  Kötelező: ${(m.mandatoryIds||[]).map(id => getPerson(id)?.name).filter(Boolean).join(', ') || '–'}
+                  ${(m.optionalIds||[]).length ? `<br>Opcionális: ${m.optionalIds.map(id => getPerson(id)?.name).filter(Boolean).join(', ')}` : ''}
+                  ${(m.partnerIds||[]).length ? `<br>Partnerek: ${m.partnerIds.map(id => getPartner(id)?.name).filter(Boolean).join(', ')}` : ''}
+                </div>
+                ${m.notes ? `<div style="margin-top:8px;padding:8px;background:var(--surface-alt);border-radius:6px;font-size:12px;color:#334155;white-space:pre-line;">${esc(m.notes)}</div>` : ''}
+              </div>
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                <button class="btn btn-sm btn-outline" onclick="openMeetingModal('${m.id}')">Szerkesztés</button>
+                <button class="btn btn-sm btn-outline" onclick="window._dupMeeting('${m.id}')">Duplikálás</button>
+                <button class="btn btn-sm btn-danger-soft" onclick="window._askDelete('${m.id}')">Törlés</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // --- D) KIMUTATÁS & TERHELÉS ---
+  function renderStatsView() {
+    const filtered = getFilteredMeetings();
+    const occs = generate2027Occurrences(filtered, false);
+    const regOccs = occs.filter(o => !o.isOnce);
+    const onceOccs = occs.filter(o => o.isOnce);
+    const { hardPairs, softPairs } = analyzeConflicts(filtered.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once' && m.hasTime));
+
+    const pStats = {};
+    state.people.forEach(p => pStats[p.id] = { name: p.name, mandMin: 0, optMin: 0, onceMin: 0 });
+    regOccs.forEach(o => {
+      const d = Number(o.meeting.duration);
+      (o.meeting.mandatoryIds || []).forEach(id => { if (pStats[id]) pStats[id].mandMin += d; });
+      (o.meeting.optionalIds || []).forEach(id => { if (pStats[id]) pStats[id].optMin += d; });
+    });
+    onceOccs.forEach(o => {
+      const d = Number(o.meeting.duration);
+      const ids = [...new Set([...(o.meeting.mandatoryIds || []), ...(o.meeting.optionalIds || [])])];
+      ids.forEach(id => { if (pStats[id]) pStats[id].onceMin += d; });
+    });
+
+    const sortedP = Object.values(pStats).map(s => {
+      const mandYear = s.mandMin / 60, optYear = s.optMin / 60, onceYear = s.onceMin / 60;
+      const mandWeek = mandYear / 52, optWeek = optYear / 52;
+      return {
+        ...s, mandYear, optYear, onceYear, mandWeek, optWeek,
+        totWeek: mandWeek + optWeek,
+        mandPct: (mandWeek / 40) * 100,
+        optPct: (optWeek / 40) * 100
+      };
+    }).sort((a,b) => b.totWeek - a.totWeek);
+    const maxWeek = Math.max(...sortedP.map(p => p.totWeek), 1);
+
+    // Megoszlások
+    const totalH = occs.reduce((s, o) => s + Number(o.meeting.duration)/60, 0) || 1;
+    const byCat = {}, byGoal = {}, byOwner = {};
+    occs.forEach(o => {
+      const h = Number(o.meeting.duration)/60;
+      byCat[o.meeting.category] = (byCat[o.meeting.category] || 0) + h;
+      byGoal[o.meeting.goal] = (byGoal[o.meeting.goal] || 0) + h;
+      byOwner[o.meeting.ownerId] = (byOwner[o.meeting.ownerId] || 0) + h;
+    });
+
+    const cycleH = { A:0, B:0, C:0, D:0 };
+    filtered.filter(m => m.frequency !== 'quarterly' && m.frequency !== 'once').forEach(m => {
+      (m.weeks || []).forEach(w => cycleH[w] += Number(m.duration)/60);
+    });
+    const maxCyc = Math.max(...Object.values(cycleH), 1);
+
+    return `
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Aktív meetingek</div>
+          <div class="kpi-val">${filtered.length} db</div>
+          <div class="kpi-sub">${filtered.filter(m=>m.status==='final').length} végleges · ${filtered.filter(m=>m.status==='draft').length} tervezet</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">2027-es éves alkalmak</div>
+          <div class="kpi-val">${occs.length} alk.</div>
+          <div class="kpi-sub">${totalH.toFixed(0)} óra/év (${onceOccs.length} egyszeri)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Személyi ütközések</div>
+          <div class="kpi-val" style="color:${hardPairs>0?'var(--danger)':'var(--success)'};">${hardPairs} kemény</div>
+          <div class="kpi-sub">${softPairs} figyelmeztetés (opc./rugalmas)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Legterheltebb szereplő</div>
+          <div class="kpi-val" style="font-size:17px;">${esc(sortedP[0]?.name || '–')}</div>
+          <div class="kpi-sub">${sortedP[0] ? `${sortedP[0].totWeek.toFixed(1)} ó/hét (${(sortedP[0].mandPct+sortedP[0].optPct).toFixed(1)}% / 40ó)` : '–'}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Személyenkénti terhelés (40 órás munkahétre vetítve)</div>
+            <div class="card-sub">A heti átlag és a % szigorúan a rendszeres alap-terhelésből számolódik; az egyszeri alkalmak külön jelennek meg.</div>
+          </div>
+          <div style="display:flex;gap:12px;font-size:12px;font-weight:600;">
+            <span><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:2px;"></span> Kötelező</span>
+            <span><span style="display:inline-block;width:10px;height:10px;background:#38bdf8;border-radius:2px;"></span> Opcionális</span>
+          </div>
+        </div>
+        ${sortedP.map(p => `
+          <div class="bar-row">
+            <strong style="font-size:12.5px;">${esc(p.name)}</strong>
+            <div class="bar-track">
+              <div class="bar-seg-mand" style="width:${(p.mandWeek/maxWeek)*100}%"></div>
+              <div class="bar-seg-opt" style="width:${(p.optWeek/maxWeek)*100}%"></div>
+            </div>
+            <div style="font-size:11.5px;text-align:right;color:#334155;">
+              <strong>${p.mandWeek.toFixed(1)}ó</strong>${p.optWeek>0?` + <strong style="color:#0284c7;">${p.optWeek.toFixed(1)}ó</strong>`:''}/hét
+              | <strong>${p.mandPct.toFixed(1)}%</strong>${p.optPct>0?`+${p.optPct.toFixed(1)}%`:''}
+              <span style="color:var(--text-muted);">(${(p.mandYear+p.optYear).toFixed(0)}ó/év${p.onceYear>0?` + ${p.onceYear.toFixed(1)}ó egysz.`:''})</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="stats-2col">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">A / B / C / D hetek kiegyensúlyozottsága</div>
+          ${CYCLES.map(w => `
+            <div style="margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                <span>${w} hét</span><span>${cycleH[w].toFixed(1)} óra</span>
+              </div>
+              <div class="bar-track"><div class="bar-seg-fill" style="width:${(cycleH[w]/maxCyc)*100}%"></div></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Kategória megoszlás (éves órák)</div>
+          ${Object.entries(CATEGORIES).map(([k, v]) => {
+            const h = byCat[k] || 0;
+            const pct = (h / totalH) * 100;
+            return `
+              <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                  <span>${v.label}</span><span>${h.toFixed(1)} ó (${pct.toFixed(0)}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-seg-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Elsődleges cél megoszlás</div>
+          ${Object.entries(GOALS).map(([k, v]) => {
+            const h = byGoal[k] || 0;
+            const pct = (h / totalH) * 100;
+            return `
+              <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                  <span>${v}</span><span>${h.toFixed(1)} ó (${pct.toFixed(0)}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-seg-fill" style="width:${pct}%;background:#0f172a;"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Owner (szervezői) terhelés (éves órák)</div>
+          ${Object.entries(byOwner).sort((a,b)=>b[1]-a[1]).map(([id, h]) => {
+            const pct = (h / totalH) * 100;
+            return `
+              <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                  <span>${esc(getPerson(id)?.name || 'Ismeretlen')}</span><span>${h.toFixed(1)} ó (${pct.toFixed(0)}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-seg-fill" style="width:${pct}%;background:#7c3aed;"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // 6. MEETING MODÁL LOGIKA
+  // ==========================================
+  function populateStaticSelects() {
+    document.getElementById('m-category').innerHTML = Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}">${v.label}</option>`).join('');
+    document.getElementById('m-goal').innerHTML = Object.entries(GOALS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+    document.getElementById('m-owner').innerHTML = state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    let tOpts = '';
+    for (let m = 480; m <= 1020; m += 15) {
+      const s = minToTime(m);
+      tOpts += `<option value="${s}">${s}</option>`;
+    }
+    document.getElementById('m-start').innerHTML = tOpts;
+    document.getElementById('m-group-quick').innerHTML = Object.entries(GROUPS).map(([k,v]) =>
+      `<button type="button" class="btn btn-sm btn-outline" onclick="window._quickGroup('${k}')">+ ${v.short}</button>`
+    ).join('');
+  }
+
+  window.updateSubcategorySelect = function(preset) {
+    const cat = document.getElementById('m-category').value;
+    const subs = CATEGORIES[cat]?.subs || [];
+    document.getElementById('m-subcategory').innerHTML = subs.map(s => `<option value="${esc(s)}" ${preset===s?'selected':''}>${esc(s)}</option>`).join('');
+  };
+
+  window.openMeetingModal = function(id = null, prefillOnce = null) {
+    populateStaticSelects();
+    modalAttendance = {};
+    modalExcluded = [];
+    state.people.forEach(p => modalAttendance[p.id] = 'none');
+
+    if (id) {
+      const m = state.meetings.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('m-modal-title').textContent = 'Meeting szerkesztése';
+      document.getElementById('btn-m-delete').style.display = 'inline-flex';
+      document.getElementById('btn-m-dup').style.display = 'inline-flex';
+      document.getElementById('m-id').value = m.id;
+      document.getElementById('m-title').value = m.title;
+      document.getElementById('m-category').value = m.category;
+      window.updateSubcategorySelect(m.subcategory);
+      document.getElementById('m-status').value = m.status || 'final';
+      document.getElementById('m-goal').value = m.goal || 'status';
+      document.getElementById('m-owner').value = m.ownerId || state.people[0]?.id || '';
+      document.getElementById('m-frequency').value = m.frequency;
+      window.onFrequencyChange(m.weeks, m.quarterPattern, m.quarterNth, m.singleDate);
+      document.querySelector(`input[name="m-timing"][value="${m.timingType||'fixed'}"]`).checked = true;
+      document.getElementById('m-hastime').checked = m.hasTime !== false;
+      document.getElementById('m-day').value = m.dayOfWeek || 1;
+      document.getElementById('m-start').value = m.startTime || '09:00';
+      document.getElementById('m-duration').value = m.duration || 60;
+      document.getElementById('m-notes').value = m.notes || '';
+      modalExcluded = [...(m.excludedDates || [])];
+      (m.mandatoryIds || []).forEach(pid => modalAttendance[pid] = 'mandatory');
+      (m.optionalIds || []).forEach(pid => { if (modalAttendance[pid] !== 'mandatory') modalAttendance[pid] = 'optional'; });
+      renderPartnersInModal(m.partnerIds || []);
+    } else if (prefillOnce) {
+      document.getElementById('m-modal-title').textContent = 'Átütemezés egyszeri alkalomként';
+      document.getElementById('btn-m-delete').style.display = 'none';
+      document.getElementById('btn-m-dup').style.display = 'none';
+      document.getElementById('m-id').value = '';
+      document.getElementById('m-title').value = prefillOnce.title;
+      document.getElementById('m-category').value = prefillOnce.category;
+      window.updateSubcategorySelect(prefillOnce.subcategory);
+      document.getElementById('m-status').value = prefillOnce.status || 'final';
+      document.getElementById('m-goal').value = prefillOnce.goal || 'status';
+      document.getElementById('m-owner').value = prefillOnce.ownerId || state.people[0]?.id || '';
+      document.getElementById('m-frequency').value = 'once';
+      window.onFrequencyChange([], '3,6,9,12', 2, prefillOnce.singleDate);
+      document.querySelector(`input[name="m-timing"][value="${prefillOnce.timingType||'fixed'}"]`).checked = true;
+      document.getElementById('m-hastime').checked = prefillOnce.hasTime !== false;
+      document.getElementById('m-start').value = prefillOnce.startTime || '09:00';
+      document.getElementById('m-duration').value = prefillOnce.duration || 60;
+      document.getElementById('m-notes').value = prefillOnce.notes || '';
+      (prefillOnce.mandatoryIds || []).forEach(pid => modalAttendance[pid] = 'mandatory');
+      (prefillOnce.optionalIds || []).forEach(pid => { if (modalAttendance[pid] !== 'mandatory') modalAttendance[pid] = 'optional'; });
+      renderPartnersInModal(prefillOnce.partnerIds || []);
+    } else {
+      document.getElementById('m-modal-title').textContent = 'Új meeting';
+      document.getElementById('btn-m-delete').style.display = 'none';
+      document.getElementById('btn-m-dup').style.display = 'none';
+      document.getElementById('meeting-form').reset();
+      document.getElementById('m-id').value = '';
+      document.getElementById('m-category').value = 'mkt_internal';
+      window.updateSubcategorySelect();
+      document.getElementById('m-owner').value = state.people[0]?.id || '';
+      document.getElementById('m-frequency').value = 'weekly';
+      window.onFrequencyChange(['A','B','C','D']);
+      document.getElementById('m-start').value = '09:00';
+      document.getElementById('m-duration').value = '60';
+      if (state.people[0]) modalAttendance[state.people[0].id] = 'mandatory';
+      renderPartnersInModal([]);
+    }
+
+    window.onTimingChange();
+    renderParticipantsInModal();
+    renderExcludedInModal();
+    openModal('meeting-modal');
+  };
+
+  window.onFrequencyChange = function(presetWeeks, presetQPat = '3,6,9,12', presetQNth = 2, presetDate = '2027-01-14') {
+    const freq = document.getElementById('m-frequency').value;
+    const extra = document.getElementById('m-freq-extra');
+    const exclSec = document.getElementById('m-excluded-section');
+
+    if (freq === 'once') {
+      exclSec.style.display = 'none';
+      extra.innerHTML = `<label>2027-es dátum *</label><input type="date" id="m-single-date" required min="2027-01-01" max="2027-12-31" value="${presetDate || '2027-01-14'}">`;
+    } else {
+      exclSec.style.display = 'block';
+      if (freq === 'weekly') {
+        extra.innerHTML = `<label>Érintett hetek</label><div style="padding:7px 9px;background:#fff;border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;">Minden héten (A, B, C, D)</div>`;
+      } else if (freq === 'biweekly') {
+        const isBD = Array.isArray(presetWeeks) && presetWeeks.includes('B');
+        extra.innerHTML = `<label>Kétheti ciklus</label><select id="m-biweekly"><option value="AC" ${!isBD?'selected':''}>A + C hét</option><option value="BD" ${isBD?'selected':''}>B + D hét</option></select>`;
+      } else if (freq === 'monthly') {
+        const w = (Array.isArray(presetWeeks) && presetWeeks[0]) ? presetWeeks[0] : 'A';
+        extra.innerHTML = `<label>Kijelölt hét (4 hetente)</label><select id="m-monthly">${CYCLES.map(c=>`<option value="${c}" ${w===c?'selected':''}>${c} hét</option>`).join('')}</select>`;
+      } else {
+        extra.innerHTML = `
+          <label>Hónap-sorozat és sorszám</label>
+          <div style="display:flex;gap:6px;">
+            <select id="m-q-pat" style="flex:1;">${Object.entries(QUARTER_PATTERNS).map(([k,v])=>`<option value="${k}" ${presetQPat===k?'selected':''}>${v.label}</option>`).join('')}</select>
+            <select id="m-q-nth" style="width:95px;">
+              ${[1,2,3,4].map(n=>`<option value="${n}" ${Number(presetQNth)===n?'selected':''}>${n}. alkalom</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }
+    }
+    window.onTimingChange();
+  };
+
+  window.onTimingChange = function() {
+    const freq = document.getElementById('m-frequency').value;
+    const type = document.querySelector('input[name="m-timing"]:checked')?.value || 'fixed';
+    const hasTimeWrap = document.getElementById('m-hastime-wrap');
+    const hasTimeCb = document.getElementById('m-hastime');
+    if (type === 'fixed') {
+      hasTimeWrap.style.display = 'none';
+      hasTimeCb.checked = true;
+    } else {
+      hasTimeWrap.style.display = 'inline-flex';
+    }
+    const show = (type === 'fixed') || hasTimeCb.checked;
+    document.getElementById('m-day-wrap').style.display = freq === 'once' ? 'none' : 'flex';
+    document.getElementById('m-day').disabled = !show;
+    document.getElementById('m-start').disabled = !show;
+  };
+
+  window.onOwnerChange = function() {
+    const ownerId = document.getElementById('m-owner').value;
+    if (ownerId) {
+      modalAttendance[ownerId] = 'mandatory';
+      renderParticipantsInModal();
+    }
+  };
+
+  window._quickGroup = function(groupKey) {
+    state.people.filter(p => (p.groups || []).includes(groupKey)).forEach(p => {
+      modalAttendance[p.id] = 'mandatory';
+    });
+    renderParticipantsInModal();
+  };
+
+  function renderParticipantsInModal() {
+    document.getElementById('m-participants-grid').innerHTML = state.people.map(p => {
+      const st = modalAttendance[p.id] || 'none';
+      const lbl = st === 'mandatory' ? 'Köt.' : (st === 'optional' ? 'Opc.' : '–');
+      return `
+        <button type="button" class="part-btn state-${st}" onclick="window._cyclePart('${p.id}')">
+          <span>${esc(p.name)}</span>
+          <span class="part-tag">${lbl}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  window._cyclePart = function(pid) {
+    const cur = modalAttendance[pid] || 'none';
+    modalAttendance[pid] = cur === 'none' ? 'mandatory' : (cur === 'mandatory' ? 'optional' : 'none');
+    renderParticipantsInModal();
+  };
+
+  function renderPartnersInModal(selectedIds) {
+    document.getElementById('m-partners-grid').innerHTML = state.partners.map(pt => `
+      <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#fff;border:1px solid var(--border-strong);border-radius:6px;cursor:pointer;">
+        <input type="checkbox" name="m-pt" value="${pt.id}" ${selectedIds.includes(pt.id)?'checked':''}>
+        ${esc(pt.name)} <small style="color:var(--text-muted);">(${PARTNER_TYPES[pt.type]})</small>
+      </label>
+    `).join('');
+  }
+
+  function renderExcludedInModal() {
+    const el = document.getElementById('m-excl-list');
+    if (modalExcluded.length === 0) {
+      el.innerHTML = `<span style="font-size:11.5px;color:#9f1239;opacity:0.75;">Nincs kihagyott dátum.</span>`;
+      return;
+    }
+    el.innerHTML = modalExcluded.sort().map(d => `
+      <span class="badge badge-hard" style="gap:5px;">
+        ${d} <button type="button" style="border:none;background:none;color:inherit;font-weight:800;cursor:pointer;" onclick="window._remExcl('${d}')">&times;</button>
+      </span>
+    `).join('');
+  }
+
+  window.addExcludedDateInModal = function() {
+    const val = document.getElementById('m-excl-input').value;
+    if (val && !modalExcluded.includes(val)) {
+      modalExcluded.push(val);
+      renderExcludedInModal();
+    }
+  };
+  window._remExcl = function(d) {
+    modalExcluded = modalExcluded.filter(x => x !== d);
+    renderExcludedInModal();
+  };
+
+  window.saveMeetingForm = function(e) {
+    e.preventDefault();
+    const id = document.getElementById('m-id').value;
+    const freq = document.getElementById('m-frequency').value;
+    const timingType = document.querySelector('input[name="m-timing"]:checked')?.value || 'fixed';
+    const hasTime = timingType === 'fixed' ? true : document.getElementById('m-hastime').checked;
+
+    let weeks = [], quarterPattern = '3,6,9,12', quarterNth = 2, singleDate = '';
+    if (freq === 'weekly') weeks = ['A','B','C','D'];
+    else if (freq === 'biweekly') weeks = document.getElementById('m-biweekly').value === 'AC' ? ['A','C'] : ['B','D'];
+    else if (freq === 'monthly') weeks = [document.getElementById('m-monthly').value];
+    else if (freq === 'quarterly') {
+      quarterPattern = document.getElementById('m-q-pat').value;
+      quarterNth = Number(document.getElementById('m-q-nth').value);
+    } else if (freq === 'once') {
+      singleDate = document.getElementById('m-single-date').value;
+    }
+
+    const mandatoryIds = Object.entries(modalAttendance).filter(([,v]) => v === 'mandatory').map(([k]) => k);
+    const optionalIds = Object.entries(modalAttendance).filter(([,v]) => v === 'optional').map(([k]) => k);
+    const partnerIds = Array.from(document.querySelectorAll('input[name="m-pt"]:checked')).map(el => el.value);
+
+    const obj = {
+      id: id || ('m_' + Date.now()),
+      isDemo: false,
+      title: document.getElementById('m-title').value.trim(),
+      category: document.getElementById('m-category').value,
+      subcategory: document.getElementById('m-subcategory').value,
+      status: document.getElementById('m-status').value,
+      goal: document.getElementById('m-goal').value,
+      ownerId: document.getElementById('m-owner').value,
+      frequency: freq, weeks, quarterPattern, quarterNth, singleDate,
+      excludedDates: freq === 'once' ? [] : [...modalExcluded],
+      timingType, hasTime,
+      dayOfWeek: Number(document.getElementById('m-day').value),
+      startTime: document.getElementById('m-start').value,
+      duration: Number(document.getElementById('m-duration').value),
+      mandatoryIds, optionalIds, partnerIds,
+      notes: document.getElementById('m-notes').value.trim()
+    };
+
+    if (id) {
+      const idx = state.meetings.findIndex(x => x.id === id);
+      if (idx > -1) state.meetings[idx] = obj;
+    } else {
+      state.meetings.push(obj);
+    }
+    saveState();
+    closeModal('meeting-modal');
+    renderApp();
+    showToast(id ? 'Meeting frissítve.' : 'Új meeting hozzáadva.');
+  };
+
+  window.confirmDeleteCurrentMeeting = function() {
+    const id = document.getElementById('m-id').value;
+    if (!id) return;
+    closeModal('meeting-modal');
+    window._askDelete(id);
+  };
+
+  window._askDelete = function(id) {
+    const m = state.meetings.find(x => x.id === id);
+    if (!m) return;
+    showConfirm('Meeting törlése', `Biztosan törlöd a(z) "${m.title}" meetinget (minden 2027-es alkalmával együtt)?`, () => {
+      state.meetings = state.meetings.filter(x => x.id !== id);
+      saveState();
+      renderApp();
+      showToast('Meeting törölve.');
+    });
+  };
+
+  window.duplicateCurrentMeeting = function() {
+    const id = document.getElementById('m-id').value;
+    if (!id) return;
+    closeModal('meeting-modal');
+    window._dupMeeting(id);
+  };
+
+  window._dupMeeting = function(id) {
+    const m = state.meetings.find(x => x.id === id);
+    if (!m) return;
+    const copy = clone(m);
+    copy.id = 'm_' + Date.now();
+    copy.isDemo = false;
+    copy.title = m.title + ' (másolat)';
+    state.meetings.push(copy);
+    saveState();
+    renderApp();
+    showToast('Meeting duplikálva.');
+  };
+
+  // ==========================================
+  // 7. EGYEDI KIVÉTEL AKCIÓ-MODÁL (NAPTÁRBÓL)
+  // ==========================================
+  window.openOccModal = function(meetingId, dateKey, isExcluded) {
+    const m = state.meetings.find(x => x.id === meetingId);
+    if (!m) return;
+    activeOcc = { meetingId, dateKey, isExcluded };
+    document.getElementById('occ-title').textContent = m.title;
+    document.getElementById('occ-desc').textContent = `Dátum: ${dateKey}${m.hasTime ? ` · ${m.startTime}–${endTimeStr(m.startTime, m.duration)}` : ` · ${m.duration}p (rugalmas)`}`;
+    const act = document.getElementById('occ-actions');
+    if (isExcluded) {
+      act.innerHTML = `
+        <button class="btn btn-primary" onclick="window._occRestore()">Alkalom visszaállítása erre a napra</button>
+        <button class="btn btn-outline" onclick="window._occEditSeries()">Teljes sorozat szerkesztése</button>
+      `;
+    } else {
+      act.innerHTML = `
+        <button class="btn btn-danger-soft" onclick="window._occExclude()">Csak ezen a napon elmarad (törlés)</button>
+        <button class="btn btn-primary" onclick="window._occReschedule()">Átütemezés egyszeri alkalomként</button>
+        <button class="btn btn-outline" onclick="window._occEditSeries()">Teljes sorozat szerkesztése</button>
+      `;
+    }
+    openModal('occ-modal');
+  };
+
+  window._occExclude = function() {
+    if (!activeOcc) return;
+    const m = state.meetings.find(x => x.id === activeOcc.meetingId);
+    if (m) {
+      if (!Array.isArray(m.excludedDates)) m.excludedDates = [];
+      if (!m.excludedDates.includes(activeOcc.dateKey)) m.excludedDates.push(activeOcc.dateKey);
+      saveState();
+      renderApp();
+      showToast('Alkalom törölve erre a napra.');
+    }
+    closeModal('occ-modal');
+  };
+
+  window._occRestore = function() {
+    if (!activeOcc) return;
+    const m = state.meetings.find(x => x.id === activeOcc.meetingId);
+    if (m) {
+      m.excludedDates = (m.excludedDates || []).filter(d => d !== activeOcc.dateKey);
+      saveState();
+      renderApp();
+      showToast('Alkalom visszaállítva.');
+    }
+    closeModal('occ-modal');
+  };
+
+  window._occReschedule = function() {
+    if (!activeOcc) return;
+    const m = state.meetings.find(x => x.id === activeOcc.meetingId);
+    if (!m) return;
+    const dk = activeOcc.dateKey;
+    if (!Array.isArray(m.excludedDates)) m.excludedDates = [];
+    if (!m.excludedDates.includes(dk)) m.excludedDates.push(dk);
+    saveState();
+    closeModal('occ-modal');
+    renderApp();
+    window.openMeetingModal(null, {
+      title: `${m.title} (átütemezve)`,
+      category: m.category, subcategory: m.subcategory, status: m.status, goal: m.goal,
+      ownerId: m.ownerId, singleDate: dk, timingType: m.timingType, hasTime: m.hasTime,
+      startTime: m.startTime, duration: m.duration,
+      mandatoryIds: [...(m.mandatoryIds||[])], optionalIds: [...(m.optionalIds||[])],
+      partnerIds: [...(m.partnerIds||[])], notes: m.notes
+    });
+  };
+
+  window._occEditSeries = function() {
+    if (!activeOcc) return;
+    const id = activeOcc.meetingId;
+    closeModal('occ-modal');
+    window.openMeetingModal(id);
+  };
+
+  // ==========================================
+  // 8. SZEREPLŐK & PARTNEREK MODÁL
+  // ==========================================
+  window.openPeopleModal = function() {
+    renderPeopleModalBody();
+    openModal('people-modal');
+  };
+
+  function renderPeopleModalBody() {
+    document.getElementById('people-modal-body').innerHTML = `
+      <div class="form-section">
+        <div class="form-section-title">Új belső szereplő hozzáadása</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="new-person-name" placeholder="Teljes név" style="flex:1;min-width:160px;">
+          <select id="new-person-group">
+            ${Object.entries(GROUPS).map(([k,v]) => `<option value="${k}">${v.label}</option>`).join('')}
+          </select>
+          <button class="btn btn-primary" onclick="window._addPerson()">+ Hozzáad</button>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;">
+          ${state.people.map(p => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border:1px solid var(--border);border-radius:6px;font-size:12.5px;">
+              <span><strong>${esc(p.name)}</strong> <small style="color:var(--text-muted);">(${(p.groups||[]).map(g=>GROUPS[g]?.short||g).join(', ')})</small></span>
+              <button class="btn btn-sm btn-danger-soft" onclick="window._delPerson('${p.id}')">Törlés</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Külső partnerek (Leányvállalatok, Disztribútorok, Ügynökség)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="new-partner-name" placeholder="Partner / piac neve" style="flex:1;min-width:160px;">
+          <select id="new-partner-type">
+            ${Object.entries(PARTNER_TYPES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}
+          </select>
+          <button class="btn btn-primary" onclick="window._addPartner()">+ Hozzáad</button>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
+          ${state.partners.map(pt => `
+            <span class="badge badge-draft" style="gap:6px;padding:4px 8px;">
+              ${esc(pt.name)} (${PARTNER_TYPES[pt.type]})
+              <button style="border:none;background:none;cursor:pointer;font-weight:800;" onclick="window._delPartner('${pt.id}')">&times;</button>
+            </span>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window._addPerson = function() {
+    const name = document.getElementById('new-person-name').value.trim();
+    const grp = document.getElementById('new-person-group').value;
+    if (!name) return;
+    const groups = grp === 'bm' ? ['mkt_team', 'bm'] : [grp];
+    state.people.push({ id: 'p_' + Date.now(), name, groups });
+    saveState();
+    renderPeopleModalBody();
+    renderApp();
+    showToast('Szereplő hozzáadva.');
+  };
+
+  window._delPerson = function(id) {
+    state.people = state.people.filter(p => p.id !== id);
+    saveState();
+    renderPeopleModalBody();
+    renderApp();
+  };
+
+  window._addPartner = function() {
+    const name = document.getElementById('new-partner-name').value.trim();
+    const type = document.getElementById('new-partner-type').value;
+    if (!name) return;
+    state.partners.push({ id: 'pt_' + Date.now(), name, type });
+    saveState();
+    renderPeopleModalBody();
+    renderApp();
+    showToast('Partner hozzáadva.');
+  };
+
+  window._delPartner = function(id) {
+    state.partners = state.partners.filter(p => p.id !== id);
+    saveState();
+    renderPeopleModalBody();
+    renderApp();
+  };
+
+  // ==========================================
+  // 9. EXPORT & ADATKEZELÉS (PDF + CSV + JSON)
+  // ==========================================
+  window.openExportModal = function() { openModal('export-modal'); };
+
+  function getExportOccurrences() {
+    const scope = document.getElementById('exp-scope').value;
+    const list = scope === 'filtered' ? getFilteredMeetings() : state.meetings;
+    return generate2027Occurrences(list, false);
+  }
+
+  window.exportPrintablePDF = function() {
+    const occs = getExportOccurrences();
+    const groupBy = document.getElementById('exp-group').value;
+    const groups = {};
+    occs.forEach(o => {
+      const key = groupBy === 'quarter' ? `2027. Q${o.quarter}` : `2027. ${MONTHS_HU[o.month]}`;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(o);
+    });
+
+    const html = `
+      <h1 style="font-size:18px;margin-bottom:4px;">2027-es Meeting Struktúra – Önellenőrző lista</h1>
+      <p style="font-size:11px;color:#475569;margin-bottom:14px;">Összesen ${occs.length} alkalom · Generálva: ${new Date().toLocaleDateString('hu-HU')}</p>
+      ${Object.entries(groups).map(([title, items]) => `
+        <div class="print-group">
+          <h2 style="font-size:13px;margin-bottom:6px;background:#e2e8f0;padding:4px 8px;">${title} (${items.length} alkalom)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24px;">[ ]</th>
+                <th style="width:125px;">Dátum / Hét</th>
+                <th>Meeting &amp; Kategória</th>
+                <th style="width:110px;">Owner</th>
+                <th style="width:160px;">Résztvevők</th>
+                <th style="width:110px;">Megjegyzés</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(o => {
+                const m = o.meeting;
+                const dCol = o.untimed
+                  ? `${o.isoWeek}. hét (${o.cycle})<br><em>egyeztetés alatt</em>`
+                  : `${o.dateKey} (${o.isoWeek}. hét · ${o.cycle})<br>${m.startTime}–${endTimeStr(m.startTime, m.duration)}`;
+                const parts = (m.mandatoryIds||[]).map(id=>getPerson(id)?.name).filter(Boolean).join(', ');
+                return `
+                  <tr>
+                    <td style="text-align:center;font-size:14px;">&#9744;</td>
+                    <td>${dCol}</td>
+                    <td><strong>${o.isOnce?'[Egyszeri] ':''}${esc(m.title)}</strong>${o.holiday?` <strong style="color:#be123c;">[Ünnepnap: ${esc(o.holiday)}]</strong>`:''}<br><span style="color:#64748b;">${CATEGORIES[m.category]?.short||''} · ${m.status==='draft'?'Tervezet':'Végleges'} · ${m.duration}p</span></td>
+                    <td>${esc(getPerson(m.ownerId)?.name || '–')}</td>
+                    <td>${esc(parts)}</td>
+                    <td></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `).join('')}
+    `;
+
+    document.getElementById('print-area').innerHTML = html;
+    closeModal('export-modal');
+    setTimeout(() => window.print(), 150);
+  };
+
+  window.exportCSV = function() {
+    const occs = getExportOccurrences();
+    const headers = ['Kipipálva','Dátum','ISO hét','Ciklus','Időpont','Időtartam (p)','Ünnepnap','Meeting','Kategória','Alkategória','Állapot','Típus','Owner','Kötelező résztvevők','Opcionális résztvevők','Partnerek','Megjegyzés'];
+    const rows = occs.map(o => {
+      const m = o.meeting;
+      return [
+        '[ ]',
+        o.untimed ? `${o.isoWeek}. hét (${o.cycle}) - egyeztetés alatt` : o.dateKey,
+        `${o.isoWeek}. hét`,
+        o.cycle,
+        o.untimed ? 'Rugalmas' : `${m.startTime}-${endTimeStr(m.startTime, m.duration)}`,
+        m.duration,
+        o.holiday ? `[Ünnepnap] ${o.holiday}` : '',
+        m.title,
+        CATEGORIES[m.category]?.label || '',
+        m.subcategory || '',
+        m.status === 'draft' ? 'Tervezet' : 'Végleges',
+        o.isOnce ? 'Egyszeri' : (m.timingType === 'flexible' ? 'Rugalmas' : 'Fix'),
+        getPerson(m.ownerId)?.name || '',
+        (m.mandatoryIds||[]).map(id=>getPerson(id)?.name).filter(Boolean).join(', '),
+        (m.optionalIds||[]).map(id=>getPerson(id)?.name).filter(Boolean).join(', '),
+        (m.partnerIds||[]).map(id=>getPartner(id)?.name).filter(Boolean).join(', '),
+        ''
+      ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';');
+    });
+
+    const csv = '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+    downloadFile(csv, '2027-meeting-struktura-onellenorzo.csv', 'text/csv;charset=utf-8;');
+    showToast('CSV fájl letöltve.');
+  };
+
+  window.exportJSON = function() {
+    const data = JSON.stringify({ people: state.people, partners: state.partners, meetings: state.meetings, startWeekOffset: state.startWeekOffset }, null, 2);
+    downloadFile(data, '2027-meeting-tervezo-mentes.json', 'application/json');
+    showToast('JSON mentés letöltve.');
+  };
+
+  window.importJSON = function(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (Array.isArray(parsed.meetings)) {
+          state.meetings = parsed.meetings;
+          if (Array.isArray(parsed.people)) state.people = parsed.people;
+          if (Array.isArray(parsed.partners)) state.partners = parsed.partners;
+          if (typeof parsed.startWeekOffset === 'number') state.startWeekOffset = parsed.startWeekOffset;
+          saveState();
+          closeModal('export-modal');
+          renderApp();
+          showToast('JSON adatok sikeresen betöltve.');
+        }
+      } catch (err) {
+        showToast('Hibás JSON fájlformátum.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  window.confirmClearDemos = function() {
+    closeModal('export-modal');
+    showConfirm('Minták törlése', 'Törlöd az összes előre betöltött mintameetinget, hogy üres lappal indulhass?', () => {
+      state.meetings = state.meetings.filter(m => !m.isDemo);
+      saveState();
+      renderApp();
+      showToast('Mintameetingek törölve.');
+    });
+  };
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // 10. NAVIGÁCIÓ & SEGÉDFÜGGVÉNYEK
+  // ==========================================
+  window.switchView = function(v) { state.view = v; renderApp(); };
+  window._setPlannerSub = function(s) { state.plannerSub = s; renderApp(); };
+  window._setCalMode = function(m) { state.calMode = m; renderApp(); };
+  window._stepMonth = function(d) { state.calMonth = (state.calMonth + d + 12) % 12; renderApp(); };
+  window._openMonth = function(m) { state.calMonth = m; state.calMode = 'month'; renderApp(); };
+  window._setStartOffset = function(v) { state.startWeekOffset = Number(v); saveState(); renderApp(); };
+  window._toggleShowExcluded = function(v) { state.showExcluded = v; renderApp(); };
+  window._setFilter = function(k, v) { state.filters[k] = v; renderApp(); };
+  window._resetFilters = function() {
+    state.filters = { personId:'ALL', groupId:'ALL', partnerId:'ALL', category:'ALL', status:'ALL', search:'' };
+    renderApp();
+  };
+
+  window.togglePresentationMode = function() {
+    state.presentation = !state.presentation;
+    document.body.classList.toggle('presentation-mode', state.presentation);
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (state.presentation) window.togglePresentationMode();
+      ['meeting-modal','people-modal','export-modal','occ-modal','confirm-modal'].forEach(closeModal);
+    }
+  });
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+
+  function showConfirm(title, msg, onOk) {
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-msg').textContent = msg;
+    const btn = document.getElementById('confirm-ok');
+    btn.onclick = () => { closeModal('confirm-modal'); onOk(); };
+    openModal('confirm-modal');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // Indítás
+  loadState();
+  renderApp();
+})();
+</script>
+</body>
+</html>
